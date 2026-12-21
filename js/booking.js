@@ -24,11 +24,11 @@
     const DEF = {
       service: '', qty: 0, rooms: 2, baths: 1, windows: 0, balconies: 0, carpet: 0, lawn: 0, fridge: false, oven: false, cabinets: false, heavy: false,
       property: 'flat', pets: 'no', access: 'home', repeat: 'once', day: '', slot: '',
-      name: '', phone: '', contact: 'call', district: 'tbilisi', address: '', floor: '', lift: false, notes: '', consent: false
+      name: '', phone: '', email: '', contact: 'call', district: 'tbilisi', address: '', floor: '', lift: false, notes: '', consent: false
     };
     const s = Object.assign({}, DEF);
     const q = KR.stateFromQuery();
-    const DRAFT = 'kr-book';
+    const DRAFT = 'kr-book'; const EMAIL_RE = /^[^\s@<>()\[\],;:"]{1,64}@[^\s@<>()\[\],;:"]+\.[a-z]{2,}$/i;
     const readDraft = () => { try { return JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); } catch (e) { return null; } };
     const saveDraft = () => { if (sent) return; try { const d = Object.assign({}, s); delete d.consent; sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch (e) { /* private mode */ } };
     const draft = !q.service && !TEST && readDraft();
@@ -138,7 +138,7 @@
             <div class="form-grid">
               <div class="field"><label for="b-name" data-i18n="form.name"></label><input class="input" id="b-name" name="name" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="e-name"><p class="field__err" id="e-name" role="alert"></p></div>
               <div class="field"><label for="b-phone" data-i18n="form.phone"></label><div class="phone"><span class="phone__pre">+995</span><input class="input" id="b-phone" name="phone" type="tel" required aria-required="true" inputmode="tel" autocomplete="tel-national" placeholder="5XX XX XX XX" aria-describedby="e-phone"></div><p class="field__err" id="e-phone" role="alert"></p></div>
-              <fieldset class="full"><legend class="calc__label" data-i18n="book.contactVia"></legend><div class="chips">${['call', 'wa', 'viber', 'msg'].map(k => radio('contact', k, 'book.c.' + k, s.contact === k)).join('')}</div></fieldset>
+              <div class="field full"><label for="b-email" data-i18n="book.email"></label><input class="input" id="b-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com" aria-describedby="e-email h-email"><p class="hint" id="h-email" data-i18n="book.emailHint"></p><p class="field__err" id="e-email" role="alert"></p></div><fieldset class="full"><legend class="calc__label" data-i18n="book.contactVia"></legend><div class="chips">${['call', 'wa', 'viber', 'msg'].map(k => radio('contact', k, 'book.c.' + k, s.contact === k)).join('')}</div></fieldset>
               <div class="field"><label for="b-district" data-i18n="book.district"></label><select class="input" id="b-district" name="district" data-district></select></div>
               <div class="field"><label for="b-address" data-i18n="book.address"></label><input class="input" id="b-address" name="address" autocomplete="street-address" maxlength="200" required aria-required="true" data-i18n-attr="placeholder:book.addressPh" aria-describedby="e-address"><p class="field__err" id="e-address" role="alert"></p></div>
               <div class="field"><label for="b-floor" data-i18n="book.floor"></label><input class="input" id="b-floor" name="floor" inputmode="numeric" maxlength="3"></div>
@@ -163,7 +163,7 @@
         <div class="success" data-done hidden tabindex="-1">
           <div class="success__art">${ART ? ART.get('step-4') : ''}<span class="burst" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45}deg"></i>`).join('')}</span></div>
           <h2 class="h2" data-i18n="book.doneTitle"></h2>
-          <p class="ref"><span data-i18n="book.ref"></span> <b data-ref></b></p>
+          <p class="ref"><span data-i18n="book.ref"></span> <b data-ref></b></p><p class="done-mail" data-done-mail hidden></p>
           <ol class="next3">${[1, 2, 3].map(n => `<li><i>${n}</i><div><strong data-i18n="book.next${n}"></strong><span data-i18n="book.next${n}d"${n === 1 ? ' data-vars="m=replyMinutes"' : ''}></span></div></li>`).join('')}</ol>
           <div class="cta__btns"><a class="btn" data-wa data-done-wa>${I.wa}<span data-i18n="book.doneWa"></span></a><a class="btn btn--ghost" data-tel>${I.phone}<span data-i18n="book.doneCall"></span></a><button type="button" class="btn btn--ghost" data-ics>${I.cal}<span data-i18n="book.ics"></span></button></div>
           <a class="link-arrow" href="index.html"><span data-i18n="book.doneHome"></span>${I.arrow}</a>
@@ -179,7 +179,7 @@
 
     const form = $('[data-form]'), qty = $('#b-qty'), range = $('[data-range]'), phone = $('#b-phone');
     KR.maskPhone(phone);
-    $('#b-name').value = s.name; phone.value = s.phone; $('#b-address').value = s.address; $('#b-floor').value = s.floor; $('#b-notes').value = s.notes;
+    $('#b-name').value = s.name; phone.value = s.phone; $('#b-email').value = s.email; $('#b-address').value = s.address; $('#b-floor').value = s.floor; $('#b-notes').value = s.notes;
 
     /* ---------- renderers ---------- */
     function renderDistricts() {
@@ -240,7 +240,7 @@
     function whenRows() { return s.day ? [[t('book.s3'), fmtStart()]].concat(dur() ? [[t('book.dur'), durText(dur())]] : []) : []; }
     function whoRows() {
       const addr = [t('place.' + s.district), s.address.trim()].filter(Boolean).join(', ') + (s.floor ? ' · ' + t('book.floor') + ' ' + s.floor : '') + (s.lift ? ' · ' + t('book.lift') : '');
-      const r = [[t('form.name'), s.name.trim()], [t('form.phone'), '+995 ' + phone.value], [t('book.contactVia'), t('book.c.' + s.contact)], [t('book.address'), addr]];
+      const r = [[t('form.name'), s.name.trim()], [t('form.phone'), '+995 ' + phone.value], [t('book.contactVia'), t('book.c.' + s.contact)], [t('book.address'), addr]]; if (s.email.trim()) r.splice(2, 0, [t('book.email'), s.email.trim()]);
       if (s.notes.trim()) r.push([t('book.notes'), s.notes.trim()]);
       return r;
     }
@@ -324,7 +324,7 @@
       if (n === 4) {
         chk(s.name.trim().length > 1, $('#b-name'), 'err.required');
         chk(KR.validPhone(phone.value), phone, 'err.phone');
-        chk(s.address.trim().length > 2, $('#b-address'), 'err.required');
+        chk(!s.email.trim() || EMAIL_RE.test(s.email.trim()), $('#b-email'), 'err.email'); chk(s.address.trim().length > 2, $('#b-address'), 'err.required');
         chk(s.consent, $('input[name=consent]'), 'err.consent');
       }
       if (first) { first.focus({ preventScroll: true }); const card = first.closest('.field, fieldset'); const r = (card || first).getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) KR.scrollTo(card || first); if (card && !REDUCE) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); } }
@@ -375,14 +375,14 @@
           windows: s.windows, balconies: s.balconies, carpet: s.carpet, lawn: s.lawn, fridge: s.fridge, oven: s.oven, cabinets: s.cabinets,
           property: s.property, repeat: s.repeat, pets: s.pets, access: s.access,
           date: s.day, slot: s.slot, start: startOf(s.day, s.slot).toISOString(),
-          name: s.name.trim(), phone: '+995' + KR.phoneDigits(phone.value), contact: s.contact, district: s.district, address: s.address.trim(), floor: s.floor.trim(), lift: s.lift,
+          name: s.name.trim(), phone: '+995' + KR.phoneDigits(phone.value), email: s.email.trim().slice(0, 120), contact: s.contact, district: s.district, address: s.address.trim(), floor: s.floor.trim(), lift: s.lift,
           notes: s.notes.trim().slice(0, 1500), estimate: e.total, hp: (form.elements.website || {}).value || ''
         });
         KR.track('Lead'); sent = true;
         try { sessionStorage.removeItem(DRAFT); } catch (er) { /* ignore */ }
         form.hidden = true; $('.progress').hidden = true; $('[data-count]').hidden = true;
         const done = $('[data-done]'); done.hidden = false; host.classList.add('is-done');
-        $('[data-ref]').textContent = ref;
+        $('[data-ref]').textContent = ref; const dm = $('[data-done-mail]'); if (dm) { dm.hidden = !s.email.trim(); dm.textContent = t('book.doneMail', { e: s.email.trim() }); }
         $('[data-done-wa]').dataset.waText = waText(); KR.contactLinks(done);
         KR.scrollTo(host, { instant: true }); setTimeout(() => done.focus({ preventScroll: true }), 300);
       } catch (err) { netErr(true); }
@@ -431,7 +431,7 @@
       const x = e.target, n = x.name;
       if (n === 'qty') { const qd = KR.qty[unit()], v = parseInt(x.value, 10); if (v >= qd.min && v <= qd.hardMax) { s.qty = v; KR.setErr(x, null); range.value = Math.min(qd.max, v); range.style.setProperty('--p', ((Math.min(qd.max, v) - qd.min) / (qd.max - qd.min) * 100).toFixed(1) + '%'); } }
       else if (x === range) { s.qty = +range.value; KR.setErr(qty, null); syncQty(); }
-      else if (['name', 'address', 'notes', 'floor'].indexOf(n) >= 0) s[n] = x.value;
+      else if (['name', 'address', 'notes', 'floor', 'email'].indexOf(n) >= 0) s[n] = x.value;
       else if (n === 'phone') s.phone = x.value;
       if (x.getAttribute('aria-invalid') && n !== 'qty' && n !== 'phone' && x.value.trim().length > 1) KR.setErr(x, null);
       if (n === 'phone' && KR.validPhone(x.value)) KR.setErr(x, null);

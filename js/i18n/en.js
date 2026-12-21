@@ -204,7 +204,7 @@
   'book.stepOf': 'Step {n} of 5', 'book.next': 'Continue', 'book.back': 'Back', 'book.submit': 'Send request', 'book.edit': 'Edit',
   'book.q1': 'What should we clean?', 'book.q2': 'Tell us about the space', 'book.q3': 'When should we come?', 'book.q4': 'Where and how to reach you', 'book.q5': 'Check your request',
   'book.rooms': 'Rooms', 'book.baths': 'Bathrooms', 'book.date': 'Date', 'book.timeLabel': 'Time window',
-  'book.district': 'Area', 'book.address': 'Address', 'book.addressPh': 'Street, building, apartment', 'book.notes': 'Notes (optional)',
+  'book.email': 'Email (optional)', 'book.emailHint': 'Add it and we will also send your booking confirmation by email.', 'err.email': 'This email address does not look right, e.g. name@gmail.com', 'book.doneMail': 'We are sending a confirmation to {e}', 'book.district': 'Area', 'book.address': 'Address', 'book.addressPh': 'Street, building, apartment', 'book.notes': 'Notes (optional)',
   'book.notesPh': 'Parking, floor, key, anything we should know', 'book.est': 'Estimated price', 'book.payAfter': 'You pay after the work.',
   'book.doneTitle': 'Thank you, we have your request!', 'book.doneText': 'We will contact you within {m} minutes to confirm the time and the price.',
   'book.doneWa': 'Also send on WhatsApp', 'book.doneCall': 'Call us', 'book.doneHome': 'Back to home',
