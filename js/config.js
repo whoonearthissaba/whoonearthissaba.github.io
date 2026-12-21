@@ -7,7 +7,7 @@ window.KR = {
     phoneLink: '',                      // TODO e.g. '+995555123456' (empty = shows "coming soon")
     whatsapp: '',                       // TODO digits only, e.g. '995555123456'
     messenger: '',                      // TODO Facebook page username, opens m.me/<name>
-    email: '',                          // TODO e.g. 'info@krialagroup.online' once the domain + mailbox exist (empty = email rows hidden)
+    email: 'info@krialagroup.online',   // business inbox (Cloudflare Email Routing -> owner's Gmail)
     facebook: '',                       // TODO full URL
     instagram: ''                       // TODO full URL
   },
