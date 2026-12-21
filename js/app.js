@@ -335,7 +335,7 @@
   }
   function track(ev) { if (window.fbq) window.fbq('track', ev); }
   const phoneDigits = v => { let d = String(v).replace(/\D/g, ''); if (d.length > 9 && d.startsWith('995')) d = d.slice(3); return d; };
-  const validPhone = v => /^5\d{8}$/.test(phoneDigits(v));
+  const validPhone = v => { const d = phoneDigits(v); return /^5\d{8}$/.test(d) && !/^5(\d)\1{7}$/.test(d) && ['512345678', '598765432', '500000000', '599999999', '511111111'].indexOf(d) < 0 && !/^5\d(\d)\1{6}$/.test(d); };
   function maskPhone(inp) {
     inp.addEventListener('input', () => {
       const d = phoneDigits(inp.value).slice(0, 9);

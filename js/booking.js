@@ -28,11 +28,30 @@
     };
     const s = Object.assign({}, DEF);
     const q = KR.stateFromQuery();
-    const DRAFT = 'kr-book'; const EMAIL_RE = /^[^\s@<>()\[\],;:"]{1,64}@[^\s@<>()\[\],;:"]+\.[a-z]{2,}$/i;
+    const DRAFT = 'kr-book'; const EMAIL_RE = /^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9_-])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
+  const CONTACTS = ['call', 'wa', 'mail'];
+  /* common providers: a near miss (gmial.com, gmail.co, mail.r) is answered with "did you mean …?" */
+  const MAIL_FIX = { 'gmail.com': ['gmial.com', 'gmai.com', 'gmal.com', 'gamil.com', 'gnail.com', 'gmaill.com', 'gmail.co', 'gmail.cm', 'gmail.con', 'gmail.om', 'gmail.ru', 'gmail.ge', 'gmail', 'gmailcom', 'g.mail.com'],
+    'yahoo.com': ['yaho.com', 'yahooo.com', 'yahoo.co', 'yahoo.con', 'yhoo.com'], 'hotmail.com': ['hotmal.com', 'hotmial.com', 'hotmail.co', 'hotmail.con', 'hotmai.com'],
+    'outlook.com': ['outlok.com', 'outlook.co', 'outlook.con', 'outloo.com'], 'icloud.com': ['iclod.com', 'icloud.co', 'icoud.com', 'icloud.con'],
+    'mail.ru': ['mail.r', 'mal.ru', 'mail.ry', 'mail.rv', 'maill.ru'], 'yandex.ru': ['yandex.r', 'yandeks.ru', 'yandx.ru', 'yadex.ru'] };
+  /* clearly not a real inbox: placeholders and throwaway mail services */
+  const MAIL_FAKE = /^(example\.(com|org|net)|test\.(com|ru|ge)|email\.com|mail\.com\.com|domain\.com|asd\.com|qwe\.com|mailinator\.com|guerrillamail\.com|10minutemail\.com|tempmail\.com|temp-mail\.org|yopmail\.com|trashmail\.com|sharklasers\.com|getnada\.com|dispostable\.com)$/i;
+  const emailCheck = v => {
+    v = String(v).trim().toLowerCase();
+    if (!v) return { key: 'err.required' };
+    if (v.indexOf('@') < 0) return { key: 'err.emailAt' };
+    if (!EMAIL_RE.test(v) || /\.\./.test(v)) return { key: 'err.email' };
+    const at = v.lastIndexOf('@'), user = v.slice(0, at), dom = v.slice(at + 1);
+    for (const good in MAIL_FIX) if (MAIL_FIX[good].indexOf(dom) >= 0) return { key: 'err.emailTypo', vars: { s: user + '@' + good } };
+    if (MAIL_FAKE.test(dom) || /^(test|asd|qwe|aaa|xxx|abc|fake|no|none)$/.test(user) && /^(gmail|mail|yahoo|test)\./.test(dom)) return { key: 'err.emailFake' };
+    return null;
+  };
     const readDraft = () => { try { return JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); } catch (e) { return null; } };
     const saveDraft = () => { if (sent) return; try { const d = Object.assign({}, s); delete d.consent; sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch (e) { /* private mode */ } };
     const draft = !q.service && !TEST && readDraft();
     if (draft) Object.keys(DEF).forEach(k => { if (k !== 'consent' && draft[k] != null && typeof draft[k] === typeof DEF[k]) s[k] = draft[k]; });
+  if (CONTACTS.indexOf(s.contact) < 0) s.contact = 'call';
     if (q.service) Object.assign(s, {
       service: q.service, qty: q.qty || 0, rooms: q.rooms || DEF.rooms, baths: q.baths || DEF.baths,
       windows: q.windows || 0, balconies: q.balconies || 0, carpet: q.carpet || 0, lawn: q.lawn || 0, fridge: !!q.fridge, oven: !!q.oven, cabinets: !!q.cabinets, heavy: !!q.heavy, repeat: q.repeat || 'once'
@@ -138,7 +157,7 @@
             <div class="form-grid">
               <div class="field"><label for="b-name" data-i18n="form.name"></label><input class="input" id="b-name" name="name" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="e-name"><p class="field__err" id="e-name" role="alert"></p></div>
               <div class="field"><label for="b-phone" data-i18n="form.phone"></label><div class="phone"><span class="phone__pre">+995</span><input class="input" id="b-phone" name="phone" type="tel" required aria-required="true" inputmode="tel" autocomplete="tel-national" placeholder="5XX XX XX XX" aria-describedby="e-phone"></div><p class="field__err" id="e-phone" role="alert"></p></div>
-              <div class="field full"><label for="b-email" data-i18n="book.email"></label><input class="input" id="b-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com" required aria-required="true" aria-describedby="e-email h-email"><p class="hint" id="h-email" data-i18n="book.emailHint"></p><p class="field__err" id="e-email" role="alert"></p></div><fieldset class="full"><legend class="calc__label" data-i18n="book.contactVia"></legend><div class="chips">${['call', 'wa', 'viber', 'msg'].map(k => radio('contact', k, 'book.c.' + k, s.contact === k)).join('')}</div></fieldset>
+              <div class="field full"><label for="b-email" data-i18n="book.email"></label><input class="input" id="b-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com" required aria-required="true" aria-describedby="e-email h-email"><p class="hint" id="h-email" data-i18n="book.emailHint"></p><p class="field__err" id="e-email" role="alert"></p></div><fieldset class="full"><legend class="calc__label" data-i18n="book.contactVia"></legend><div class="chips">${CONTACTS.map(k => radio('contact', k, 'book.c.' + k, s.contact === k)).join('')}</div></fieldset>
               <div class="field"><label for="b-district" data-i18n="book.district"></label><select class="input" id="b-district" name="district" data-district></select></div>
               <div class="field"><label for="b-address" data-i18n="book.address"></label><input class="input" id="b-address" name="address" autocomplete="street-address" maxlength="200" required aria-required="true" data-i18n-attr="placeholder:book.addressPh" aria-describedby="e-address"><p class="field__err" id="e-address" role="alert"></p></div>
               <div class="field"><label for="b-floor" data-i18n="book.floor"></label><input class="input" id="b-floor" name="floor" inputmode="numeric" maxlength="3"></div>
@@ -324,7 +343,7 @@
       if (n === 4) {
         chk(s.name.trim().length > 1, $('#b-name'), 'err.required');
         chk(KR.validPhone(phone.value), phone, 'err.phone');
-        chk(EMAIL_RE.test(s.email.trim()), $('#b-email'), s.email.trim() ? 'err.email' : 'err.required'); chk(s.address.trim().length > 2, $('#b-address'), 'err.required');
+        { const ep = emailCheck(s.email); chk(!ep, $('#b-email'), ep && ep.key, ep && ep.vars); } chk(s.address.trim().length > 2, $('#b-address'), 'err.required');
         chk(s.consent, $('input[name=consent]'), 'err.consent');
       }
       if (first) { first.focus({ preventScroll: true }); const card = first.closest('.field, fieldset'); const r = (card || first).getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) KR.scrollTo(card || first); if (card && !REDUCE) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); } }
@@ -375,7 +394,7 @@
           windows: s.windows, balconies: s.balconies, carpet: s.carpet, lawn: s.lawn, fridge: s.fridge, oven: s.oven, cabinets: s.cabinets,
           property: s.property, repeat: s.repeat, pets: s.pets, access: s.access,
           date: s.day, slot: s.slot, start: startOf(s.day, s.slot).toISOString(),
-          name: s.name.trim(), phone: '+995' + KR.phoneDigits(phone.value), email: s.email.trim().slice(0, 120), contact: s.contact, district: s.district, address: s.address.trim(), floor: s.floor.trim(), lift: s.lift,
+          name: s.name.trim(), phone: '+995' + KR.phoneDigits(phone.value), email: s.email.trim().toLowerCase().slice(0, 120), contact: s.contact, district: s.district, address: s.address.trim(), floor: s.floor.trim(), lift: s.lift,
           notes: s.notes.trim().slice(0, 1500), estimate: e.total, hp: (form.elements.website || {}).value || ''
         });
         KR.track('Lead'); sent = true;
@@ -466,7 +485,12 @@
       setVal($('#b-name'), 'Test'); setVal(phone, '12345'); setVal($('#b-address'), 'Vake, Chavchavadze 1');
       next(); if (step !== 4 || !errShown('#b-phone') || !errShown('#b-email') || !errShown('input[name=consent]')) fail('bad phone / no email / no consent accepted');
       setVal($('#b-email'), 'test@'); next(); if (step !== 4 || !errShown('#b-email')) fail('bad email accepted');
-      setVal($('#b-email'), 'test@example.com');
+      setVal($('#b-email'), 'nino.gmail.com'); next(); if (step !== 4 || !errShown('#b-email')) fail('email without @ accepted');
+      setVal($('#b-email'), 'nino@gmial.com'); next(); if (step !== 4 || !/nino@gmail\.com/.test($('#e-email').textContent)) fail('typo gmial.com not caught');
+      setVal($('#b-email'), 'nino@mailinator.com'); next(); if (step !== 4 || !errShown('#b-email')) fail('throwaway email accepted');
+      setVal(phone, '555555555'); next(); if (step !== 4 || !errShown('#b-phone')) fail('fake phone 555 55 55 55 accepted');
+      setVal(phone, '599123456'); setVal($('#b-email'), 'nino@gmail.com');
+      if ($$('input[name=contact]').map(i => i.value).join() !== 'call,wa,mail') fail('contact options: ' + $$('input[name=contact]').map(i => i.value).join());
       setVal(phone, '599123456'); if (phone.value !== '599 12 34 56') fail('phone mask gave "' + phone.value + '"');
       pick($('input[name=consent]')); next(); if (step !== 5) fail('did not reach step 5');
       const e = est(), expect = Math.ceil((80 * 5 + 2 * KR.extras.windows + KR.extras.oven) * (1 + KR.offHours) / KR.roundTo) * KR.roundTo;
