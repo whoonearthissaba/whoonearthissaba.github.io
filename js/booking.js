@@ -138,7 +138,7 @@
             <div class="form-grid">
               <div class="field"><label for="b-name" data-i18n="form.name"></label><input class="input" id="b-name" name="name" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="e-name"><p class="field__err" id="e-name" role="alert"></p></div>
               <div class="field"><label for="b-phone" data-i18n="form.phone"></label><div class="phone"><span class="phone__pre">+995</span><input class="input" id="b-phone" name="phone" type="tel" required aria-required="true" inputmode="tel" autocomplete="tel-national" placeholder="5XX XX XX XX" aria-describedby="e-phone"></div><p class="field__err" id="e-phone" role="alert"></p></div>
-              <div class="field full"><label for="b-email" data-i18n="book.email"></label><input class="input" id="b-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com" aria-describedby="e-email h-email"><p class="hint" id="h-email" data-i18n="book.emailHint"></p><p class="field__err" id="e-email" role="alert"></p></div><fieldset class="full"><legend class="calc__label" data-i18n="book.contactVia"></legend><div class="chips">${['call', 'wa', 'viber', 'msg'].map(k => radio('contact', k, 'book.c.' + k, s.contact === k)).join('')}</div></fieldset>
+              <div class="field full"><label for="b-email" data-i18n="book.email"></label><input class="input" id="b-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com" required aria-required="true" aria-describedby="e-email h-email"><p class="hint" id="h-email" data-i18n="book.emailHint"></p><p class="field__err" id="e-email" role="alert"></p></div><fieldset class="full"><legend class="calc__label" data-i18n="book.contactVia"></legend><div class="chips">${['call', 'wa', 'viber', 'msg'].map(k => radio('contact', k, 'book.c.' + k, s.contact === k)).join('')}</div></fieldset>
               <div class="field"><label for="b-district" data-i18n="book.district"></label><select class="input" id="b-district" name="district" data-district></select></div>
               <div class="field"><label for="b-address" data-i18n="book.address"></label><input class="input" id="b-address" name="address" autocomplete="street-address" maxlength="200" required aria-required="true" data-i18n-attr="placeholder:book.addressPh" aria-describedby="e-address"><p class="field__err" id="e-address" role="alert"></p></div>
               <div class="field"><label for="b-floor" data-i18n="book.floor"></label><input class="input" id="b-floor" name="floor" inputmode="numeric" maxlength="3"></div>
@@ -324,7 +324,7 @@
       if (n === 4) {
         chk(s.name.trim().length > 1, $('#b-name'), 'err.required');
         chk(KR.validPhone(phone.value), phone, 'err.phone');
-        chk(!s.email.trim() || EMAIL_RE.test(s.email.trim()), $('#b-email'), 'err.email'); chk(s.address.trim().length > 2, $('#b-address'), 'err.required');
+        chk(EMAIL_RE.test(s.email.trim()), $('#b-email'), s.email.trim() ? 'err.email' : 'err.required'); chk(s.address.trim().length > 2, $('#b-address'), 'err.required');
         chk(s.consent, $('input[name=consent]'), 'err.consent');
       }
       if (first) { first.focus({ preventScroll: true }); const card = first.closest('.field, fieldset'); const r = (card || first).getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) KR.scrollTo(card || first); if (card && !REDUCE) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); } }
@@ -464,7 +464,9 @@
       pick($('input[name=slot][value="23:00"]')); if (!est().lines.some(l => l.k === 'night')) fail('night surcharge missing');
       pick($('input[name=slot][value="19:00"]')); next(); if (step !== 4) fail('did not reach step 4');
       setVal($('#b-name'), 'Test'); setVal(phone, '12345'); setVal($('#b-address'), 'Vake, Chavchavadze 1');
-      next(); if (step !== 4 || !errShown('#b-phone') || !errShown('input[name=consent]')) fail('bad phone / no consent accepted');
+      next(); if (step !== 4 || !errShown('#b-phone') || !errShown('#b-email') || !errShown('input[name=consent]')) fail('bad phone / no email / no consent accepted');
+      setVal($('#b-email'), 'test@'); next(); if (step !== 4 || !errShown('#b-email')) fail('bad email accepted');
+      setVal($('#b-email'), 'test@example.com');
       setVal(phone, '599123456'); if (phone.value !== '599 12 34 56') fail('phone mask gave "' + phone.value + '"');
       pick($('input[name=consent]')); next(); if (step !== 5) fail('did not reach step 5');
       const e = est(), expect = Math.ceil((80 * 5 + 2 * KR.extras.windows + KR.extras.oven) * (1 + KR.offHours) / KR.roundTo) * KR.roundTo;
