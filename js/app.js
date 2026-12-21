@@ -42,9 +42,9 @@
     let v = DICT[lang] && DICT[lang][key];
     if (v == null) {
       if (TEST && !missing.has(lang + key)) { missing.add(lang + key); report('missing ' + lang + ': ' + key); }
-      v = DICT.en && DICT.en[key];
+      v = (DICT.en && DICT.en[key]) != null ? DICT.en[key] : (DICT.ka && DICT.ka[key]);
     }
-    if (v == null) return key;
+    if (v == null) return TEST ? key : ''; // a visitor never sees a raw key like book.email
     return typeof v === 'string' ? fill(v, vars) : v;
   }
   function varsOf(el) {
@@ -1678,6 +1678,25 @@
     ss.set('kr-seen', '1');
     requestAnimationFrame(ready);
   }
+
+  /* ---------- auto-update: a page left open picks up a new site version by itself ---------- */
+  (() => {
+    const mine = (document.querySelector('meta[name="kr-version"]') || {}).content;
+    if (!mine || TEST || !/^https?:$/.test(location.protocol)) return;
+    let last = 0;
+    const check = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 60000) return;
+      last = Date.now();
+      fetch('/version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+        if (!j || !j.v || j.v === mine) return;
+        // the booking form keeps its answers in this tab, so a refresh there loses nothing; elsewhere it is invisible
+        location.reload();
+      }).catch(() => { /* offline: try again later */ });
+    };
+    document.addEventListener('visibilitychange', check);
+    addEventListener('focus', check);
+    setInterval(check, 5 * 60000);
+  })();
 
   /* ---------- test-mode checks ---------- */
   function selfTest() {
