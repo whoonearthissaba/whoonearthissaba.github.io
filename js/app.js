@@ -1689,7 +1689,8 @@
       last = Date.now();
       fetch('/version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
         if (!j || !j.v || j.v === mine) return;
-        // the booking form keeps its answers in this tab, so a refresh there loses nothing; elsewhere it is invisible
+        // never interrupt someone mid-booking or typing in a form: those pages pick up the new version on their next visit
+        if (PAGE === 'booking' || [...document.querySelectorAll('input, textarea')].some(el => el.type !== 'radio' && el.type !== 'checkbox' && el.value)) return;
         location.reload();
       }).catch(() => { /* offline: try again later */ });
     };
