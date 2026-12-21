@@ -195,7 +195,7 @@
   'form.okTitle': 'Thank you!', 'form.okText': 'We’ll call you back shortly.', 'form.err': 'Something went wrong. Please call us or write on WhatsApp.',
   'form.consent': 'I agree that Kriala Group may use my details to contact me about this request.', 'form.privacy': 'Privacy policy',
 
-  'err.required': 'Please fill this in.', 'err.phone': 'Enter a Georgian mobile number: 9 digits starting with 5.',
+  'err.required': 'Please fill this in.', 'err.phone': 'Enter a real Georgian mobile number, e.g. 599 12 34 56.',
   'err.date': 'Choose a date from today onwards.', 'err.qty': 'Enter a number between {min} and {max}.',
   'err.consent': 'Please confirm to continue.', 'err.choose': 'Please choose one option.',
 
@@ -204,7 +204,7 @@
   'book.stepOf': 'Step {n} of 5', 'book.next': 'Continue', 'book.back': 'Back', 'book.submit': 'Send request', 'book.edit': 'Edit',
   'book.q1': 'What should we clean?', 'book.q2': 'Tell us about the space', 'book.q3': 'When should we come?', 'book.q4': 'Where and how to reach you', 'book.q5': 'Check your request',
   'book.rooms': 'Rooms', 'book.baths': 'Bathrooms', 'book.date': 'Date', 'book.timeLabel': 'Time window',
-  'book.email': 'Email', 'book.emailHint': 'We will send your booking confirmation to this address.', 'err.email': 'This email address does not look right, e.g. name@gmail.com', 'err.emailAt': 'The email is missing the @ sign, e.g. name@gmail.com', 'err.emailTypo': 'Did you mean {s}?', 'err.emailFake': 'Please enter your real email: your booking confirmation goes there.', 'book.doneMail': 'We are sending a confirmation to {e}', 'book.district': 'Area', 'book.address': 'Address', 'book.addressPh': 'Street, building, apartment', 'book.notes': 'Notes (optional)',
+  'book.email': 'Email', 'book.emailHint': 'We will send your booking confirmation to this address.', 'err.email': 'This email address does not look right, e.g. name@gmail.com', 'err.emailDomain': 'This email domain does not exist — check the part after @ (e.g. gmail.com, mail.ru).', 'err.emailAt': 'The email is missing the @ sign, e.g. name@gmail.com', 'err.emailTypo': 'Did you mean {s}?', 'err.emailFake': 'Please enter your real email: your booking confirmation goes there.', 'book.doneMail': 'We are sending a confirmation to {e}', 'book.district': 'Area', 'book.address': 'Address', 'book.addressPh': 'Street, building, apartment', 'book.notes': 'Notes (optional)',
   'book.notesPh': 'Parking, floor, key, anything we should know', 'book.est': 'Estimated price', 'book.payAfter': 'You pay after the work.',
   'book.doneTitle': 'Thank you, we have your request!', 'book.doneText': 'We will contact you within {m} minutes to confirm the time and the price.',
   'book.doneWa': 'Also send on WhatsApp', 'book.doneCall': 'Call us', 'book.doneHome': 'Back to home',

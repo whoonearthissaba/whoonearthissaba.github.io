@@ -37,6 +37,17 @@
     'mail.ru': ['mail.r', 'mal.ru', 'mail.ry', 'mail.rv', 'maill.ru'], 'yandex.ru': ['yandex.r', 'yandeks.ru', 'yandx.ru', 'yadex.ru'] };
   /* clearly not a real inbox: placeholders and throwaway mail services */
   const MAIL_FAKE = /^(example\.(com|org|net)|test\.(com|ru|ge)|email\.com|mail\.com\.com|domain\.com|asd\.com|qwe\.com|mailinator\.com|guerrillamail\.com|10minutemail\.com|tempmail\.com|temp-mail\.org|yopmail\.com|trashmail\.com|sharklasers\.com|getnada\.com|dispostable\.com)$/i;
+  /* big mail providers pass at once; any other domain is looked up live (does it exist and accept mail?) */
+  const MAIL_OK = /^(gmail\.com|googlemail\.com|yahoo\.(com|co\.uk|de|fr|it|es)|ymail\.com|rocketmail\.com|outlook\.(com|de|fr|es)|hotmail\.(com|co\.uk|de|fr|it|es)|live\.(com|ru|co\.uk)|msn\.com|icloud\.com|me\.com|mac\.com|mail\.ru|inbox\.ru|list\.ru|bk\.ru|internet\.ru|yandex\.(ru|com|by|kz|ua)|ya\.ru|rambler\.ru|proton\.me|protonmail\.com|pm\.me|aol\.com|gmx\.(com|de|net)|zoho\.com|mail\.com|ukr\.net|tut\.by|posta\.ge)$/i;
+  const MX = {};
+  const mxCheck = dom => {
+    if (TEST || !dom || MAIL_OK.test(dom) || dom in MX) return Promise.resolve();
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 3500);
+    return fetch('https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(dom) + '&type=MX', { headers: { accept: 'application/dns-json' }, signal: ctl.signal })
+      .then(r => r.json()).then(j => { MX[dom] = j.Status === 0 && (j.Answer || []).some(a => a.type === 15 && !/^0\s+\.?$/.test(String(a.data).trim())); })
+      .catch(() => { /* offline or lookup blocked: never stop a real customer because of it */ }).finally(() => clearTimeout(tm));
+  };
+  const mailDomain = v => { v = String(v).trim().toLowerCase(); const at = v.lastIndexOf('@'); return at > 0 ? v.slice(at + 1) : ''; };
   const emailCheck = v => {
     v = String(v).trim().toLowerCase();
     if (!v) return { key: 'err.required' };
@@ -45,6 +56,7 @@
     const at = v.lastIndexOf('@'), user = v.slice(0, at), dom = v.slice(at + 1);
     for (const good in MAIL_FIX) if (MAIL_FIX[good].indexOf(dom) >= 0) return { key: 'err.emailTypo', vars: { s: user + '@' + good } };
     if (MAIL_FAKE.test(dom) || /^(test|asd|qwe|aaa|xxx|abc|fake|no|none)$/.test(user) && /^(gmail|mail|yahoo|test)\./.test(dom)) return { key: 'err.emailFake' };
+    if (MX[dom] === false) return { key: 'err.emailDomain' };
     return null;
   };
     const readDraft = () => { try { return JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); } catch (e) { return null; } };
@@ -52,6 +64,7 @@
     const draft = !q.service && !TEST && readDraft();
     if (draft) Object.keys(DEF).forEach(k => { if (k !== 'consent' && draft[k] != null && typeof draft[k] === typeof DEF[k]) s[k] = draft[k]; });
   if (CONTACTS.indexOf(s.contact) < 0) s.contact = 'call';
+  document.addEventListener('change', e => { if (e.target && e.target.id === 'b-email') { const dom = mailDomain(e.target.value); mxCheck(dom).then(() => { if (MX[dom] === false && mailDomain(e.target.value) === dom) KR.setErr(e.target, 'err.emailDomain'); }); } });
     if (q.service) Object.assign(s, {
       service: q.service, qty: q.qty || 0, rooms: q.rooms || DEF.rooms, baths: q.baths || DEF.baths,
       windows: q.windows || 0, balconies: q.balconies || 0, carpet: q.carpet || 0, lawn: q.lawn || 0, fridge: !!q.fridge, oven: !!q.oven, cabinets: !!q.cabinets, heavy: !!q.heavy, repeat: q.repeat || 'once'
@@ -318,7 +331,7 @@
       if (n === 1) return !!s.service;
       if (n === 2) { const qd = KR.qty[unit()], v = parseInt(qty.value, 10); return v >= qd.min && v <= qd.hardMax; }
       if (n === 3) return !!s.day && dayOK(s.day) && !!s.slot && slotOK(s.day, s.slot);
-      if (n === 4) return s.name.trim().length > 1 && KR.validPhone(phone.value) && s.address.trim().length > 2 && !!s.consent;
+      if (n === 4) return s.name.trim().length > 1 && KR.validPhone(phone.value) && !emailCheck(s.email) && s.address.trim().length > 2 && !!s.consent;
       return true;
     }
     /* go forward to `target`, stopping at the first step in between that a change made incomplete */
@@ -409,8 +422,9 @@
     }
 
     /* ---------- events ---------- */
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
+      if (step === 4) { const dom = mailDomain(s.email); if (!TEST && dom && !MAIL_OK.test(dom) && !(dom in MX)) await mxCheck(dom); } // only waits for unknown domains
       if (!validate(step)) return;
       if (step === 5) send(); else if (maxStep === 5) jumpTo(5); else show(step + 1, true);
     });
@@ -489,6 +503,8 @@
       setVal($('#b-email'), 'nino@gmial.com'); next(); if (step !== 4 || !/nino@gmail\.com/.test($('#e-email').textContent)) fail('typo gmial.com not caught');
       setVal($('#b-email'), 'nino@mailinator.com'); next(); if (step !== 4 || !errShown('#b-email')) fail('throwaway email accepted');
       setVal(phone, '555555555'); next(); if (step !== 4 || !errShown('#b-phone')) fail('fake phone 555 55 55 55 accepted');
+      setVal(phone, '522123456'); next(); if (step !== 4 || !errShown('#b-phone')) fail('unused prefix 522 accepted');
+      setVal(phone, '577123456'); if (!KR.validPhone(phone.value)) fail('real prefix 577 refused');
       setVal(phone, '599123456'); setVal($('#b-email'), 'nino@gmail.com');
       if ($$('input[name=contact]').map(i => i.value).join() !== 'call,wa,mail') fail('contact options: ' + $$('input[name=contact]').map(i => i.value).join());
       setVal(phone, '599123456'); if (phone.value !== '599 12 34 56') fail('phone mask gave "' + phone.value + '"');

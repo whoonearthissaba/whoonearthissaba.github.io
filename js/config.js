@@ -12,6 +12,8 @@ window.KR = {
     instagram: ''                       // TODO full URL
   },
   siteUrl: 'https://krialagroup.online',    // domain bought on GoDaddy
+  /* Georgian mobile prefixes (5XX) that really exist — keep in step with MOBILE_PREFIXES in docs/leads-apps-script.gs */
+  mobilePrefixes: ['511', '514', '551', '555', '557', '558', '559', '568', '570', '571', '574', '577', '578', '579', '591', '592', '593', '595', '596', '597', '598', '599'],
   replyMinutes: 30,                     // TODO confirm the team can really reply this fast
   guaranteeHours: 48,                   // TODO confirm guarantee window
   cancelHours: 24,                      // TODO confirm free-cancellation window
