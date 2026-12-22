@@ -1,5 +1,7 @@
 /* runs in <head> before first paint: language, loader / curtain state, test mode */
 !function (d, w) {
+  /* always the secure address on the real domain */
+  if (w.location.protocol === 'http:' && /(^|\.)krialagroup\.online$/.test(w.location.hostname)) { w.location.replace('https://' + w.location.host + w.location.pathname + w.location.search + w.location.hash); return; }
   var r = d.documentElement, c = r.classList, q = w.location.search;
   var g = function (s, k) { try { return w[s].getItem(k); } catch (e) { return null; } };
   /* language: /en/ or /ru/ in the address wins, then ?lang=, then the visitor's last choice, else Georgian */
