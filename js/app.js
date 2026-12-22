@@ -1651,17 +1651,24 @@
     countUps();
     const els = $$('[data-rv], .split, .steps');
     if (TEST || REDUCE || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .1 });
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px 12% 0px', threshold: 0 }); // starts a little before it scrolls in, so nothing looks half-loaded
     els.forEach(e => io.observe(e));
+    pauseOffscreen();
   }
 
   /* ---------- intro: loader (first visit per session) or curtain (page change) ---------- */
+  /* decorative loops (birds, smoke, sparkles) only run in the part of the page on screen: big saving on phones */
+  function pauseOffscreen() {
+    if (pauseOffscreen.done || !('IntersectionObserver' in window)) return; pauseOffscreen.done = true;
+    const io = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('kr-off', !en.isIntersecting)), { rootMargin: '120px 0px' });
+    $$('main > *, .ftr').forEach(el => io.observe(el));
+  }
   function ready() {
     if (ready.done) return; ready.done = true;
     root.classList.add('is-ready');
     startReveals();
   }
-  const fontsReady = () => Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1500))]);
+  const fontsReady = () => Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 600))]);
   function intro() {
     if (root.classList.contains('is-curtain')) {
       ss.del('kr-curtain'); ss.set('kr-seen', '1');
@@ -1672,7 +1679,7 @@
         root.classList.remove('is-curtain'); c.classList.add('is-out');
         setTimeout(ready, 280); setTimeout(() => c.classList.remove('is-out'), 1000);
       });
-      setTimeout(() => { if (root.classList.contains('is-curtain')) { root.classList.remove('is-curtain'); ready(); } }, 2500);
+      setTimeout(() => { if (root.classList.contains('is-curtain')) { root.classList.remove('is-curtain'); c.classList.add('is-out'); ready(); setTimeout(() => c.classList.remove('is-out'), 1000); } }, 1600);
       return;
     }
     ss.set('kr-seen', '1');

@@ -41,7 +41,7 @@ p { margin: 0; }
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad); }
 .skip { position: fixed; left: 12px; top: -80px; z-index: 300; background: var(--midnight); color: #fff; padding: 10px 16px; border-radius: 10px; text-decoration: none; transition: top .2s; }
 .skip:focus { top: 12px; }
-html.is-curtain body { visibility: hidden; animation: kr-failsafe 0s 5s forwards; }
+html.is-curtain body { visibility: hidden; animation: kr-failsafe 0s 2.5s forwards; }
 @keyframes kr-failsafe { to { visibility: visible; } }
 #curtain { visibility: visible; }
 
@@ -1693,3 +1693,26 @@ html[data-theme="dark"] .lc-hw { fill: #34465E; } html[data-theme="dark"] .lc-hr
 html[data-theme="dark"] .lc-win { fill: #FFD27A; filter: drop-shadow(0 0 5px rgba(255,200,110,.9)); }
 html[data-theme="dark"] .lcloud__flock .lc-wing { stroke: #E9EFEA; }
 @media (max-width: 760px) { .lc-deco { width: 56vw; top: 54%; } .lc-hills { height: 18vh; } }
+/* ---------- performance (phones) ---------- */
+/* animations of a section that is off screen are paused; the page-change curtain sleeps while it is hidden */
+.kr-off, .kr-off *, .kr-off *::before, .kr-off *::after { animation-play-state: paused !important; }
+html:not(.is-curtain) #curtain:not(.is-in):not(.is-out) * { animation-play-state: paused !important; }
+@media (max-width: 860px), (pointer: coarse) {
+  /* live blur behind the header / bottom bar is the heaviest thing a phone can do while scrolling */
+  .hdr.is-scrolled, .mbar, .talk__card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .hdr.is-scrolled { background: rgba(255,255,255,.98); }
+  .talk__card { background: rgba(255,255,255,.08); }
+  /* quicker, smaller fade-ins */
+  [data-rv] { transform: translateY(12px); transition-duration: .45s, .5s; }
+}@media (max-width: 860px), (pointer: coarse) {
+  /* before/after: half the floating sparkles on phones, same look, half the work */
+  .ba-mote:nth-of-type(2n), .ba-glint:nth-of-type(2n) { display: none; }
+}
+@media (max-width: 600px) {
+  /* compact cookie notice: a slim card above the bottom bar instead of half the screen */
+  .cookie { padding: 12px 14px; gap: 10px; font-size: 13px; line-height: 1.45; bottom: 78px; }
+  .cookie p { margin: 0; }
+  .cookie__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cookie__btns .btn { min-height: 40px; padding: 8px 10px; font-size: 13px; justify-content: center; }
+  .cookie__btns a { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 12.5px; }
+}
