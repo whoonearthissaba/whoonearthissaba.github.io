@@ -267,6 +267,7 @@
   'ct.wa': 'Message us on WhatsApp',
   'ct.call': 'Call us',
   'ct.msg': 'Message us on Messenger',
+  'ct.ig': 'Message us on Instagram',
   'ct.soon': 'soon',
   'q.title': 'Tell us about your <em>home</em>',
   'q.sub': 'Pick rooms on the drawing or here and see your price right away. Booking takes two minutes.',

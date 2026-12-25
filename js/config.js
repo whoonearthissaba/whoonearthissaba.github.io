@@ -3,13 +3,14 @@
    Prices here drive the calculator, the pricing table and the booking form. */
 window.KR = {
   contact: {
-    phoneDisplay: '+995 5XX XX XX XX', // TODO real number, shown on the site
-    phoneLink: '',                      // TODO e.g. '+995555123456' (empty = shows "coming soon")
-    whatsapp: '',                       // TODO digits only, e.g. '995555123456'
-    messenger: '',                      // TODO Facebook page username, opens m.me/<name>
+    phoneDisplay: '+995 511 44 00 91',  // company phone, shown on the site
+    phoneLink: '+995511440091',         // tel: link (empty = shows "coming soon")
+    whatsapp: '995511440091',           // digits only
+    messenger: 'krialagroup',           // Facebook page username, opens m.me/<name>
     email: 'info@krialagroup.online',   // business inbox (Cloudflare Email Routing -> owner's Gmail)
-    facebook: '',                       // TODO full URL
-    instagram: ''                       // TODO full URL
+    facebook: 'https://www.facebook.com/krialagroup',
+    instagram: 'https://www.instagram.com/krialagroup',
+    instagramDm: 'https://ig.me/m/krialagroup' // opens a direct message on Instagram
   },
   siteUrl: 'https://krialagroup.online',    // domain bought on GoDaddy
   /* Georgian mobile prefixes (5XX) that really exist — keep in step with MOBILE_PREFIXES in docs/leads-apps-script.gs */

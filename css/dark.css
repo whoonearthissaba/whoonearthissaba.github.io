@@ -190,3 +190,7 @@ html[data-theme="dark"] .cookie { background: var(--surface); border-color: rgba
 html[data-theme="dark"] .cookie p { color: rgba(233,239,234,.82); }
 html[data-theme="dark"] .cookie .btn--line-light { color: var(--ink); border-color: rgba(233,239,234,.3); }
 html[data-theme="dark"] .cookie__btns a { color: var(--green-4); }
+
+@media (max-width: 860px), (pointer: coarse) {
+  html[data-theme="dark"] { --shadow: 0 2px 6px rgba(0,0,0,.25), 0 12px 22px -14px rgba(0,0,0,.6); }
+}

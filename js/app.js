@@ -330,6 +330,7 @@
     $$('[data-msg]', scope).forEach(a => set(a, c.messenger ? 'https://m.me/' + c.messenger : '', true));
     $$('[data-fb]', scope).forEach(a => set(a, c.facebook, true));
     $$('[data-ig]', scope).forEach(a => set(a, c.instagram, true));
+    $$('[data-igdm]', scope).forEach(a => set(a, c.instagramDm, true));
     $$('[data-phone-text]', scope).forEach(el => { el.textContent = c.phoneDisplay; });
     $$('[data-mail]', scope).forEach(a => { const row = a.closest('li') || a; row.hidden = !c.email; if (c.email) { a.href = 'mailto:' + c.email; const st = a.querySelector('strong'); (st || a).textContent = c.email; } });
   }
@@ -489,15 +490,16 @@
         <div class="hdr__right">${themeBtn()}${langSwitch()}
           <div class="ct"><button class="ct__btn" type="button" aria-expanded="false" aria-controls="ct-pop">${ICON.chat}<span data-i18n="nav.contactUs"></span><span class="chev">${ICON.chev}</span></button>
             <div class="ct__pop" id="ct-pop"><p data-i18n="ct.title"></p>
-              <a data-wa><i>${ICON.wa}</i><span data-i18n="ct.wa"></span><small data-i18n="ct.soon"></small></a>
-              <a data-tel><i>${ICON.phone}</i><span><span data-i18n="ct.call"></span><br><span class="small muted" data-phone-text></span></span><small data-i18n="ct.soon"></small></a>
-              <a data-msg><i>${ICON.msg}</i><span data-i18n="ct.msg"></span><small data-i18n="ct.soon"></small></a></div></div>
+              <a data-tel class="ct--tel"><i>${ICON.phone}</i><span><span data-i18n="ct.call"></span><br><span class="small muted" data-phone-text></span></span><small data-i18n="ct.soon"></small></a>
+              <a data-wa class="ct--wa"><i>${ICON.wa}</i><span data-i18n="ct.wa"></span><small data-i18n="ct.soon"></small></a>
+              <a data-msg class="ct--msg"><i>${ICON.msg}</i><span data-i18n="ct.msg"></span><small data-i18n="ct.soon"></small></a>
+              <a data-igdm class="ct--ig"><i>${ICON.ig}</i><span data-i18n="ct.ig"></span><small data-i18n="ct.soon"></small></a></div></div>
           <a class="btn btn--sm" href="booking.html" data-i18n="nav.book"></a>
           <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr" data-i18n="nav.menu"></span></button></div>
       </div></header>
       <div class="menu" id="menu" aria-hidden="true">
         <nav class="menu__links" data-i18n-attr="aria-label:nav.main">${NAV.concat([['booking.html', 'nav.book', 'booking']]).map((n, i) => `<a href="${n[0]}" style="--i:${i}"${cur(n[2])} data-i18n="${n[1]}"></a>`).join('')}</nav>
-        <div class="menu__foot"><div class="menu__prefs">${langSwitch()}${themeBtn()}</div><p class="small muted" data-i18n="ct.title"></p><a class="btn btn--ghost" data-tel><span data-icon="phone"></span><span data-i18n="ct.call"></span></a><a class="btn" data-wa><span data-icon="wa"></span>WhatsApp</a><a class="btn btn--ghost" data-msg><span data-icon="msg"></span>Messenger</a></div>
+        <div class="menu__foot"><div class="menu__prefs">${langSwitch()}${themeBtn()}</div><p class="small muted" data-i18n="ct.title"></p><a class="btn btn--ghost" data-tel><span data-icon="phone"></span><span data-i18n="ct.call"></span></a><a class="btn" data-wa><span data-icon="wa"></span>WhatsApp</a><a class="btn btn--ghost" data-msg><span data-icon="msg"></span>Messenger</a><a class="btn btn--ghost" data-igdm><span data-icon="ig"></span>Instagram</a></div>
       </div>`);
     const main = $('#main');
     const svcLinks = Object.keys(KR.services).map(k => `<li><a href="services.html#${k}" data-i18n="svc.${k}.name"></a></li>`).join('');
@@ -507,7 +509,7 @@
           <div class="ftr__social"><a data-fb aria-label="Facebook">${ICON.fb}</a><a data-ig aria-label="Instagram">${ICON.ig}</a><a data-wa aria-label="WhatsApp">${ICON.wa}</a><a data-msg aria-label="Messenger">${ICON.msg}</a></div></div>
         <div><h4 data-i18n="footer.services"></h4><ul>${svcLinks}</ul></div>
         <div><h4 data-i18n="footer.company"></h4><ul>${NAV.slice(1).map(n => `<li><a href="${n[0]}" data-i18n="${n[1]}"></a></li>`).join('')}<li><a href="booking.html" data-i18n="nav.book"></a></li><li><a href="legal.html" data-i18n="footer.legal"></a></li></ul></div>
-        <div><h4 data-i18n="footer.contact"></h4><ul><li><a data-tel data-phone-text></a></li><li><a data-wa>WhatsApp</a></li><li><a data-mail></a></li><li data-i18n="footer.hours"></li></ul></div>
+        <div><h4 data-i18n="footer.contact"></h4><ul><li><a data-tel data-phone-text></a></li><li><a data-wa>WhatsApp</a></li><li><a data-msg>Messenger</a></li><li><a data-igdm>Instagram</a></li><li><a data-mail></a></li><li data-i18n="footer.hours"></li></ul></div>
       </div>
       <div class="ftr__giant" aria-hidden="true" data-i18n="logo.word"></div>
       <div class="ftr__bottom"><span data-i18n="footer.rights"></span><a href="#top" data-top><span data-i18n="footer.top"></span> ↑</a></div>
@@ -1229,7 +1231,8 @@
     const n = Object.keys(KR.services).length;
     el.insertAdjacentHTML('afterend', `<div class="svc-swipe" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${i ? '' : ' class="is-on"'}></i>`).join('')}</div>`);
     const dots = $$('i', el.nextElementSibling);
-    el.addEventListener('scroll', () => { const w = el.firstElementChild ? el.firstElementChild.offsetWidth + 14 : 1, k = Math.min(n - 1, Math.round(el.scrollLeft / w)); dots.forEach((d, j) => d.classList.toggle('is-on', j === k)); }, { passive: true });
+    let swRaf = 0, swK = 0;
+    el.addEventListener('scroll', () => { if (swRaf) return; swRaf = requestAnimationFrame(() => { swRaf = 0; const w = el.firstElementChild ? el.firstElementChild.offsetWidth + 14 : 1, k = Math.min(n - 1, Math.round(el.scrollLeft / w)); if (k !== swK) { swK = k; dots.forEach((d, j) => d.classList.toggle('is-on', j === k)); } }); }, { passive: true });
     const render = () => $$('[data-inc]', el).forEach(u => { const arr = t('svc.' + u.dataset.inc + '.inc'); u.innerHTML = (Array.isArray(arr) ? arr.slice(0, 3) : []).map(x => `<li>${ICON.check}<span>${esc(x)}</span></li>`).join(''); });
     render(); onLang(render);
   }
@@ -1332,12 +1335,15 @@
     };
     render(); onLang(render);
     if (REDUCE) return;
-    let a = 0, vis = false;
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(el);
-    (function loop() {
-      if (vis) { a = (a + .12 + Math.min(Math.abs(scrollVel) * .06, 4)) % 360; const g = $('.seal__ring', el); if (g) g.setAttribute('transform', `rotate(${a.toFixed(2)} 100 100)`); }
+    let a = 0, vis = false, run = false;
+    const loop = () => {
+      if (!vis) { run = false; return; }
+      a = (a + .12 + Math.min(Math.abs(scrollVel) * .06, 4)) % 360; const g = $('.seal__ring', el); if (g) g.setAttribute('transform', `rotate(${a.toFixed(2)} 100 100)`);
       requestAnimationFrame(loop);
-    })();
+    };
+    const go = () => { if (vis && !run) { run = true; requestAnimationFrame(loop); } };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; go(); }).observe(el);
+    else { vis = true; go(); }
   }
 
   const EX_Q = { m2: 50, window: 6, balcony: 2, carpetM2: 12, lawnM2: 100 };
@@ -1589,27 +1595,34 @@
     if (open) setTimeout(() => { const a = $('.menu__links a', menu); if (a) a.focus(); }, 300);
   }
   function motion() {
-    if (window.Lenis && !REDUCE) {
-      lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
+    if (false && window.Lenis) { // smooth-scroll helper off: native scrolling responds instantly and is lighter
+      lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true }); window.KR_LENIS = lenis;
       const raf = time => { lenis.raf(time); requestAnimationFrame(raf); };
       requestAnimationFrame(raf);
     }
-    const hdr = $('#hdr'); let lastY = window.scrollY;
+    const hdr = $('#hdr'), ctEl = $('.ct'); let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY, dy = y - lastY;
       scrollVel = dy;
       hdr.classList.toggle('is-scrolled', y > 20 || menuOpen);
-      if (!menuOpen && Math.abs(dy) > 2 && !($('.ct') && $('.ct').classList.contains('is-open'))) hdr.classList.toggle('is-hidden', dy > 0 && y > 420);
+      if (!menuOpen && Math.abs(dy) > 2 && !(ctEl && ctEl.classList.contains('is-open'))) hdr.classList.toggle('is-hidden', dy > 0 && y > 420);
       scrollFns.forEach(fn => fn());
       lastY = y;
     };
     motion.onScroll = onScroll;
-    addEventListener('scroll', onScroll, { passive: true });
+    let scrollT = 0; const root = document.documentElement;
+    addEventListener('scroll', () => {
+      if (!scrollT) root.classList.add('is-scrolling');
+      clearTimeout(scrollT); scrollT = setTimeout(() => { root.classList.remove('is-scrolling'); scrollT = 0; }, 180);
+    }, { passive: true });
+    let scrollRaf = 0;
+    addEventListener('scroll', () => { if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onScroll(); }); }, { passive: true });
     hdr.style.transition = 'none'; onScroll(); void hdr.offsetWidth;
     requestAnimationFrame(() => requestAnimationFrame(() => { hdr.style.transition = ''; }));
     $('.burger').addEventListener('click', () => setMenu(!menuOpen));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) { setMenu(false); $('.burger').focus(); } });
-    addEventListener('resize', () => { if (menuOpen && innerWidth > 960) setMenu(false); });
+    let rzRaf = 0;
+    addEventListener('resize', () => { if (!rzRaf) rzRaf = requestAnimationFrame(() => { rzRaf = 0; if (menuOpen && innerWidth > 960) setMenu(false); }); }, { passive: true });
     document.addEventListener('click', e => {
       const lb = e.target.closest('[data-lang]'); if (lb) { if (lb.dataset.lang !== lang) langBurst(lb); setLang(lb.dataset.lang); return; }
       const tb = e.target.closest('.theme-btn'); if (tb) { const nx = themePref() === 'dark' ? 'light' : 'dark'; themeSet(nx); applyTheme(true, tb); return; }

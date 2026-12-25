@@ -73,6 +73,69 @@
       + `<path class="ba-air" d="M${ex + 30} ${wy + 40}q20-16 40 0t40 0M${ex + 44} ${wy + 70}q16-12 32 0t32 0" fill="none" stroke="#9CCBEA" stroke-width="3" stroke-linecap="round"/>`;
   };
 
+  /* the moving bits (dust, sparkles, flies, smell, light beam) go into their own thin SVG on top.
+     The big drawing underneath has heavy filters; with nothing moving inside it, the browser
+     draws it once instead of on every animation frame. */
+  const splitFx = s => {
+    const fx = [];
+    const take = m => { fx.push(m); return ''; };
+    s = s.replace(/<g class="ba-fly"[^>]*><g [^>]*>(?:(?!<\/g>).)*<\/g><\/g>/g, take)
+         .replace(/<g transform="[^"]*"><path class="twinkle"[^>]*\/><\/g>/g, take)
+         .replace(/<(?:circle|path|ellipse) class="ba-[a-z]+"[^>]*\/>/g, take);
+    if (!fx.length) return s;
+    const head = s.match(/^<svg viewBox="([^"]+)" preserveAspectRatio="([^"]+)"/);
+    if (!head) return s;
+    return s + `<svg viewBox="${head[1]}" preserveAspectRatio="${head[2]}" class="kw-fx" aria-hidden="true" focusable="false">${fx.join('')}</svg>`;
+  };
+
+  /* The before / after picture is big and very detailed. Drawn live, the browser has to
+     re-draw it while it scrolls into view, which made scrolling stutter. Instead it is drawn
+     once into a plain image (same drawing, same colours) and only the moving bits stay live on top. */
+  const IMG_CSS = '.wash *{stroke:none!important}.wash .ln{display:none}.wash{opacity:.55}'
+    + '.inkfill *{stroke:#3B3029;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}'
+    + '.inkfill .soft,.inkfill .soft *,.inkfill text{stroke:none}.inkfill .thin{stroke-width:.9}';
+  const TONE = {
+    before: '<feColorMatrix type="saturate" values=".85"/>',
+    after: '<feColorMatrix type="saturate" values="1.12"/><feComponentTransfer><feFuncR type="linear" slope="1.03"/><feFuncG type="linear" slope="1.03"/><feFuncB type="linear" slope="1.03"/></feComponentTransfer>'
+  };
+  const WASH_URI = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><filter id="a" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .009" numOctaves="4" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .52  0 0 0 0 .4  0 0 0 0 .28  .55 0 0 0 -.2"/></filter><filter id="b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="9" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  .45 0 0 0 -.19"/></filter><filter id="c" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="5" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .28  .6 0 0 0 -.25"/></filter><rect width="600" height="600" filter="url(#a)"/><rect width="600" height="600" filter="url(#b)"/><rect width="600" height="600" filter="url(#c)"/></svg>');
+  const imgCache = {};
+  const sceneImg = (k, dirty) => {
+    const live = splitFx((SC[k] || SC.living)(dirty));
+    const d = document.getElementById('kw-defs');
+    if (!d || !window.Blob || !window.URL || !URL.createObjectURL) return live;
+    const cut = live.indexOf('<svg viewBox', 5);
+    const main = cut > 0 ? live.slice(0, cut) : live, fx = cut > 0 ? live.slice(cut) : '';
+    const key = k + (dirty ? '-b' : '-a');
+    if (!imgCache[key]) {
+      const vb = (main.match(/viewBox="([^"]+)"/) || [, '0 0 800 500'])[1], wh = vb.split(' ');
+      const inner = main.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+      const defsHtml = d.innerHTML.replace(/href="[^"]*tex-wash\.svg"/g, 'href="' + WASH_URI + '"');
+      const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${wh[2]}" height="${wh[3]}" viewBox="${vb}"><style>${IMG_CSS}</style>${defsHtml}`
+        + `<filter id="kw-tone" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">${TONE[dirty ? 'before' : 'after']}</filter>`
+        + `<g filter="url(#kw-tone)">${inner}</g></svg>`;
+      const svgUrl = URL.createObjectURL(new Blob([doc], { type: 'image/svg+xml' }));
+      imgCache[key] = svgUrl;
+      // then flatten it once into a bitmap: a bitmap scrolls as cheaply as a photo
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const W = 2000, H = Math.round(W * wh[3] / wh[2]);
+          const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+          cv.getContext('2d').drawImage(im, 0, 0, W, H);
+          cv.toBlob(b => {
+            if (!b) return;
+            const png = URL.createObjectURL(b);
+            imgCache[key] = png;
+            document.querySelectorAll('img.kw-img').forEach(el => { if (el.getAttribute('src') === svgUrl) el.src = png; });
+          }, 'image/png');
+        } catch (e) { /* browser refused: keep the drawing image */ }
+      };
+      im.src = svgUrl;
+    }
+    return `<img class="kw-img" src="${imgCache[key]}" width="${(main.match(/viewBox="0 0 (\d+) (\d+)"/) || [, 800])[1]}" height="${(main.match(/viewBox="0 0 (\d+) (\d+)"/) || [, , 500])[2]}" alt="" decoding="async" draggable="false">` + fx;
+  };
+
   /* ---------- before / after scenes (800x500) ---------- */
   const SC = {};
   SC.living = d => {
@@ -485,7 +548,7 @@
   const hint = () => `<svg viewBox="0 0 140 120" class="kw-hint" aria-hidden="true" focusable="false"><g filter="url(#kw-line-s)" fill="none" stroke="#3B3029" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8C56 4 96 34 106 102"/><path d="M93 91l13 13 5-17"/></g></svg>`;
 
   const API = { defs, paint, svg, sparkle, paper, P, R, C, E, L, G, soft, pot, plantLeaves, catSit,
-    scene: (k, dirty) => (SC[k] || SC.living)(!!dirty), SCENES: Object.keys(SC),
+    scene: (k, dirty) => sceneImg(k, !!dirty), SCENES: Object.keys(SC),
     get(name) {
       const m = name.split('-');
       if (m[0] === 'svc' && SV[m[1]]) return SV[m[1]]();

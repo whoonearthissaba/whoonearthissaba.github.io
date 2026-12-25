@@ -143,11 +143,15 @@ h1 em, h2 em, .u-line { background: url("data:image/svg+xml,%3Csvg xmlns='http:/
 .ct__pop a { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--r-sm); text-decoration: none; font-weight: 500; font-size: 15px; transition: background .2s; }
 .ct__pop a:hover { background: var(--linen); }
 .ct__pop i { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--green-xl); color: var(--green); }
-.ct__pop a:nth-of-type(2) i { background: var(--mist-l); color: var(--mist-d); }
-.ct__pop a:nth-of-type(3) i { background: var(--coral-l); color: var(--coral); }
+.ct__pop .ct--tel i { background: var(--mist-l); color: var(--mist-d); }
+.ct__pop .ct--msg i { background: var(--coral-l); color: var(--coral); }
+.ct__pop .ct--ig i { background: #F8E6F0; color: #B8336A; }
+html[data-theme="dark"] .ct__pop .ct--ig i { background: rgba(184, 51, 106, .18); color: #F08DB8; }
 .ct__pop i svg { width: 18px; height: 18px; }
 .ct__pop a > span { line-height: 1.3; }
 .ct__pop .small { font-size: 12.5px; font-weight: 400; }
+.ct__pop .ct--tel [data-phone-text] { display: inline-block; margin-top: 3px; font-size: 15.5px; font-weight: 600; letter-spacing: .02em; color: var(--mist-d); opacity: 1; }
+html[data-theme="dark"] .ct__pop .ct--tel [data-phone-text] { color: #8FC2FF; }
 .ct__pop small { margin-left: auto; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--linen-2); padding: 3px 8px; border-radius: 999px; }
 :lang(ka) .ct__pop small { font-family: var(--sans); text-transform: none; letter-spacing: 0; font-size: 11.5px; }
 .ct__pop a:not([data-soon]) small { display: none; }
@@ -407,8 +411,9 @@ h1 em, h2 em, .u-line { background: url("data:image/svg+xml,%3Csvg xmlns='http:/
 .ba { position: relative; aspect-ratio: 16 / 7.4; border-radius: var(--r-xl); overflow: hidden; background: var(--linen-3); --pos: 50%; user-select: none; -webkit-user-select: none; box-shadow: var(--shadow); border: 1px solid var(--line); }
 .ba__layer { position: absolute; inset: 0; }
 .ba__layer svg { width: 100%; height: 100%; }
+.ba__layer .kw-fx { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
 .ba__before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
-.ba__before svg { filter: saturate(.55) sepia(.25) brightness(.93); }
+.ba__before svg:not(.kw-fx) { filter: saturate(.55) sepia(.25) brightness(.93); }
 .ba__tag { position: absolute; bottom: 18px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink); font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
 :lang(ka) .ba__tag { font-family: var(--sans); letter-spacing: 0; text-transform: none; font-size: 12.5px; font-weight: 600; }
 .ba__tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
@@ -889,7 +894,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 300; pointer-even
 .ba-tabs button[aria-selected="true"] small { color: var(--green-4); }
 .ba .ba__layer { transition: opacity .26s; }
 .ba.is-swap .ba__layer { opacity: 0; }
-.ba__before svg { filter: saturate(.85); }
+.ba__before svg:not(.kw-fx) { filter: saturate(.85); }
 
 /* faq doodle */
 .faq__doodle { width: 58px; height: 58px; margin: -6px 0 2px -6px; }
@@ -1469,7 +1474,7 @@ html.is-theme-swap body, html.is-theme-swap .hdr, html.is-theme-swap .card, html
 .final__btns .btn:first-child { position: relative; overflow: hidden; }
 .final__btns .btn:first-child::before { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg); pointer-events: none; }
 .final__btns.in .btn:first-child::before { animation: kr-shine 1.4s 1s var(--ease) 1 both; }
-@keyframes kr-shine { to { left: 130%; } }
+@keyframes kr-shine { from { transform: translateX(0) skewX(-18deg); } to { transform: translateX(422.22%) skewX(-18deg); } }
 @media (prefers-reduced-motion: reduce) {
   .btn.is-busy::after { animation-duration: 2s; }
   .final__btns .btn:first-child::before { display: none; }
@@ -1716,3 +1721,27 @@ html:not(.is-curtain) #curtain:not(.is-in):not(.is-out) * { animation-play-state
   .cookie__btns .btn { min-height: 40px; padding: 8px 10px; font-size: 13px; justify-content: center; }
   .cookie__btns a { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 12.5px; }
 }
+/* phones: the same soft card shadow, but with a tighter blur that is far cheaper to redraw while scrolling */
+@media (max-width: 860px), (pointer: coarse) {
+  :root { --shadow: 0 2px 6px rgba(11,31,51,.05), 0 12px 22px -14px rgba(11,31,51,.26); --shadow-green: 0 8px 16px -10px rgba(25,122,85,.55); }
+}
+/* smooth scrolling: decorative loops (sparkles, clouds, sun rays, smoke, map pulses, before/after dust)
+   hold still while the page is moving, so the browser spends every frame on the scroll itself.
+   They carry on the moment scrolling stops. */
+.is-scrolling .twinkle, .is-scrolling .cloud-g, .is-scrolling .sun-rays, .is-scrolling .smoke circle,
+.is-scrolling .pulse, .is-scrolling .map-flow, .is-scrolling .spot, .is-scrolling .kw-fx *,
+.is-scrolling .ba-beam, .is-scrolling .btn { animation-play-state: paused !important; }
+/* the header's frosted-glass blur had to re-blur the whole page under it on every scroll frame */
+.hdr.is-scrolled { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not([data-theme="dark"]) .hdr.is-scrolled { background: rgba(255,255,255,.97); }
+/* lighter, quicker fade-ins: same style, about half as long, so fewer overlap while scrolling */
+[data-rv] { transform: translateY(14px); transition: opacity .5s var(--ease), transform .55s var(--ease); transition-delay: var(--d, 0ms); }
+[data-rv].in { transform: none; }
+.split .w > span { transition-duration: .6s; transition-delay: calc(var(--i) * 25ms + var(--d, 0ms)); }
+.is-scrolling .spot::before, .is-scrolling .spot::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { [data-rv], .split .w > span { opacity: 1; transform: none; transition: none; } }
+/* before / after: the drawing is a pre-drawn image; the moving bits are a live layer on top */
+.ba__layer .kw-img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.kw-fx .twinkle { transform-box: fill-box; transform-origin: center; animation: kwTwinkle 3.4s ease-in-out infinite; }
+.kw-fx g:nth-child(odd) > .twinkle { animation-delay: -1.6s; }
+@media (prefers-reduced-motion: reduce) { .kw-fx .twinkle { animation: none; } }
