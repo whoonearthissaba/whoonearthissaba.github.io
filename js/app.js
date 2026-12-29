@@ -90,8 +90,8 @@
   const langFns = [];
   function onLang(fn) { langFns.push(fn); }
   function setMeta() {
-    /* the browser tab always shows just the brand (logo favicon + name), on every page */
-    document.title = lang === 'ka' ? 'კრიალა ჯგუფი' : 'Kriala Group';
+    /* the browser tab shows the brand + what we do, in the visitor's language (also what Google shows as the result's headline) */
+    document.title = DICT[lang]['meta.' + PAGE + '.title'] ? t('meta.' + PAGE + '.title') : (lang === 'ka' ? 'კრიალა ჯგუფი' : 'Kriala Group');
     const d = $('meta[name="description"]'); if (d && DICT[lang]['meta.' + PAGE + '.desc']) d.content = t('meta.' + PAGE + '.desc');
     const ot = $('meta[property="og:title"]'); if (ot) ot.content = t('meta.' + PAGE + '.title');
     syncUrl();
