@@ -84,6 +84,7 @@
   'calc.time': 'Time', 'calc.time.std': 'Daytime', 'calc.time.off': 'Early / evening (+15%)',
   'calc.extras': 'Extras', 'calc.windows': 'Windows', 'calc.balconies': 'Balconies', 'calc.carpet': 'Carpets, m²',
   'calc.ex.fridge': 'Inside the fridge', 'calc.ex.oven': 'Inside the oven', 'calc.ex.cabinets': 'Inside kitchen cabinets',
+  'calc.range': 'Usually {a}–{b} ₾', 'calc.hours': '{a}–{b} h', 'calc.team': 'Cleaners: {n}',
   'calc.total': 'Estimated price', 'calc.note': 'We confirm the final price after seeing the space (a few photos on WhatsApp are enough). You pay after the work.',
   'calc.book': 'Book with this price', 'calc.more': 'Full price list',
 

@@ -194,3 +194,11 @@ html[data-theme="dark"] .cookie__btns a { color: var(--green-4); }
 @media (max-width: 860px), (pointer: coarse) {
   html[data-theme="dark"] { --shadow: 0 2px 6px rgba(0,0,0,.25), 0 12px 22px -14px rgba(0,0,0,.6); }
 }
+/* calculator v2 */
+html[data-theme="dark"] .ctile__in, html[data-theme="dark"] .qpick__b { background: var(--surface); }
+html[data-theme="dark"] .ctile__ic { background: rgba(40,185,125,.14); color: var(--green-4); }
+html[data-theme="dark"] .ctile input:checked + .ctile__in { background: linear-gradient(180deg, rgba(40,185,125,.14), var(--surface)); }
+html[data-theme="dark"] .ctile input:checked + .ctile__in .ctile__p { color: var(--green-4); }
+html[data-theme="dark"] .qpick__b.is-on { background: rgba(40,185,125,.16); color: var(--green-4); }
+html[data-theme="dark"] .cqty__bub { background: var(--green-2); }
+html[data-theme="dark"] .calc__art { background: linear-gradient(160deg, #22382F 0%, #1D3142 100%); }

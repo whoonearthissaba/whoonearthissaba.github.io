@@ -1432,11 +1432,13 @@
     FLAGS.forEach(k => { s[k] = !!s[k]; });
     if (!s.qty) s.qty = KR.qty[KR.services[s.service].unit].def;
     const radio = (name, val, key, checked) => `<label class="chip"><input type="radio" name="${id}-${name}" value="${val}"${checked ? ' checked' : ''}><span data-i18n="${key}"></span></label>`;
-    el.innerHTML = `<div class="calc">
+    const tile = k => `<label class="ctile"><input type="radio" name="${id}-svc" value="${k}"${k === s.service ? ' checked' : ''}><span class="ctile__in"><i class="ctile__ic">${ICON[KR.services[k].icon] || ''}</i><span class="ctile__n" data-i18n="svc.${k}.name"></span><span class="ctile__p" data-rate-of="${k}"></span><b class="ctile__ok" aria-hidden="true">✓</b></span></label>`;
+    el.innerHTML = `<div class="calc calc--live">
       <div class="calc__form">
-        <fieldset><legend class="calc__label" data-i18n="calc.service"></legend><div class="chips">${Object.keys(KR.services).map(k => radio('svc', k, 'svc.' + k + '.name', k === s.service)).join('')}</div></fieldset>
-        <div><div class="qty-row"><label class="calc__label" for="${id}-n" data-q-label style="margin:0"></label><div class="qty-num"><input id="${id}-n" type="number" inputmode="numeric" data-q-num></div></div>
-          <input type="range" class="range" data-q-range aria-hidden="true" tabindex="-1"></div>
+        <fieldset><legend class="calc__label" data-i18n="calc.service"></legend><div class="ctiles">${Object.keys(KR.services).map(tile).join('')}</div></fieldset>
+        <div class="cqty"><div class="qty-row"><label class="calc__label" for="${id}-n" data-q-label style="margin:0"></label><div class="qty-num"><input id="${id}-n" type="number" inputmode="numeric" data-q-num></div></div>
+          <div class="cqty__track"><input type="range" class="range" data-q-range aria-hidden="true" tabindex="-1"><output class="cqty__bub" data-q-bub aria-hidden="true"></output></div>
+          <div class="qpick" data-qpick></div></div>
         <div class="two">
           <fieldset><legend class="calc__label" data-i18n="calc.condition"></legend><div class="chips">${radio('cond', 0, 'calc.cond.normal', !s.heavy)}${radio('cond', 1, 'calc.cond.heavy', s.heavy)}</div></fieldset>
           <fieldset><legend class="calc__label" data-i18n="calc.time"></legend><div class="chips">${radio('time', 0, 'calc.time.std', !s.off && !s.night)}${radio('time', 1, 'calc.time.off', s.off)}${radio('time', 2, 'calc.time.night', s.night)}</div></fieldset>
@@ -1447,14 +1449,18 @@
           <div class="chips">${['fridge', 'oven', 'cabinets'].map(k => `<label class="chip"><input type="checkbox" data-x="${k}"${s[k] ? ' checked' : ''}><span data-i18n="calc.ex.${k}"></span></label>`).join('')}</div>
         </fieldset>
       </div>
-      <aside class="calc__out" aria-live="polite">
+      <aside class="calc__out" aria-live="polite"><div class="calc__stick">
+        <div class="calc__art" data-calc-art aria-hidden="true"></div>
         <span class="calc__label" data-i18n="calc.total"></span>
-        <div class="calc__total"><span data-total>0</span><span class="cur">₾</span></div>
+        <div class="calc__total" data-total-box><span data-total>0</span><span class="cur">₾</span></div>
+        <div class="calc__range" data-range></div>
+        <div class="calc__meta"><span class="calc__chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-dur-h></span></span><span class="calc__chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4.3"/></svg><span data-dur-t></span></span></div>
         <ul class="calc__bd" data-bd></ul>
+        <ul class="calc__trust"><li data-i18n="trust.pay"></li><li data-i18n="trust.guarantee"></li><li data-i18n="trust.days"></li></ul>
         <p class="calc__note" data-i18n="calc.note"></p>
         <div class="calc__actions"><a class="btn btn--light btn--block" data-book href="booking.html"><span data-i18n="calc.book"></span>${ICON.arrow}</a>
           ${el.hasAttribute('data-more') ? `<a class="link-arrow" href="pricing.html"><span data-i18n="calc.more"></span>${ICON.arrow}</a>` : ''}</div>
-      </aside></div>`;
+      </div></aside></div><button type="button" class="calc__float" data-float aria-hidden="true" tabindex="-1"><small data-i18n="calc.total"></small><b><span data-float-v>0</span> ₾</b></button>`;
     const num = $('[data-q-num]', el), range = $('[data-q-range]', el), qLabel = $('[data-q-label]', el), extras = $('[data-extras]', el);
     const unit = () => KR.services[s.service].unit;
     function syncQty() {
@@ -1465,13 +1471,44 @@
       range.style.setProperty('--p', ((rv - q.min) / (q.max - q.min) * 100) + '%');
       qLabel.textContent = t('q.' + unit());
       extras.hidden = !KR.services[s.service].extras; $('[data-repeat]', el).hidden = !KR.services[s.service].regular;
+      bubble(); picks();
     }
+    /* live extras: value bubble over the slider, quick-pick sizes, service drawing, rates on tiles */
+    const QP = { m2: [30, 60, 100, 150, 250], window: [4, 8, 12, 20], balcony: [1, 2, 3, 4], carpetM2: [6, 12, 20, 40], lawnM2: [100, 300, 600, 1000] };
+    const bub = $('[data-q-bub]', el), qp = $('[data-qpick]', el), artBox = $('[data-calc-art]', el), totalBox = $('[data-total-box]', el);
+    function bubble() { const q = KR.qty[unit()], rv = Math.min(Math.max(s.qty, q.min), q.max); bub.textContent = s.qty + ' ' + t('u.' + unit()); bub.style.left = 'calc(' + ((rv - q.min) / (q.max - q.min) * 100) + '% + ' + (11 - (rv - q.min) / (q.max - q.min) * 22) + 'px)'; }
+    function picks() { qp.innerHTML = QP[unit()].map(v => `<button type="button" class="qpick__b${v === s.qty ? ' is-on' : ''}" data-pick="${v}">${v}<small>${esc(t('u.' + unit()))}</small></button>`).join(''); }
+    function rates() { $$('[data-rate-of]', el).forEach(n => { const sv = KR.services[n.dataset.rateOf]; n.textContent = t('rate.' + sv.unit, { p: sv.rate }); }); }
+    let artKey = '';
+    function art() {
+      if (!window.KR_ART || artKey === s.service) return; artKey = s.service;
+      const old = artBox.firstElementChild, nu = document.createElement('div'); nu.className = 'calc__art-i'; nu.innerHTML = KR_ART.get('svc-' + s.service);
+      artBox.appendChild(nu); requestAnimationFrame(() => { nu.classList.add('is-in'); if (old) { old.classList.remove('is-in'); setTimeout(() => old.remove(), 450); } });
+    }
+    let lastTotal = null;
     function render() {
-      const est = KR.estimate(s);
+      const est = KR.estimate(s), d = KR.duration(s);
       countTo($('[data-total]', el), est.total);
+      if (lastTotal !== null && lastTotal !== est.total && !REDUCE) { totalBox.classList.remove('is-bump'); void totalBox.offsetWidth; totalBox.classList.add('is-bump'); }
+      lastTotal = est.total;
+      $('[data-range]', el).textContent = t('calc.range', { a: fmt(est.total), b: fmt(Math.ceil(est.total * 1.15 / KR.roundTo) * KR.roundTo) });
+      $('[data-dur-h]', el).textContent = t('calc.hours', { a: d.from, b: d.to });
+      $('[data-dur-t]', el).textContent = t('calc.team', { n: d.team });
       $('[data-bd]', el).innerHTML = bdHTML(est, s);
       $('[data-book]', el).href = 'booking.html?' + stateToQuery(s);
+      $$('.qpick__b', el).forEach(b => b.classList.toggle('is-on', +b.dataset.pick === s.qty));
+      art();
+      $('[data-float-v]', el).textContent = fmt(est.total);
     }
+    /* phones: little price pill while the options are on screen but the price panel is not */
+    if ('IntersectionObserver' in window) {
+      const fl = $('[data-float]', el), vis = { calc: false, out: false };
+      const upd = () => fl.classList.toggle('is-on', vis.calc && !vis.out && innerWidth <= 960);
+      const io = new IntersectionObserver(es => { es.forEach(x => { vis[x.target === el ? 'calc' : 'out'] = x.isIntersecting; }); upd(); }, { threshold: 0 });
+      io.observe(el); io.observe($('.calc__total', el));
+      fl.addEventListener('click', () => $('.calc__out', el).scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'center' }));
+    }
+    onLang(rates); rates();
     el.addEventListener('change', e => {
       const x = e.target;
       if (x.name === id + '-svc') { const old = unit(); s.service = x.value; if (unit() !== old) s.qty = KR.qty[unit()].def; syncQty(); }
@@ -1482,9 +1519,10 @@
       else if (x === num) { const q = KR.qty[unit()]; s.qty = Math.min(Math.max(parseInt(num.value, 10) || q.min, q.min), q.hardMax); syncQty(); }
       render();
     });
-    range.addEventListener('input', () => { s.qty = +range.value; num.value = s.qty; const q = KR.qty[unit()]; range.style.setProperty('--p', ((s.qty - q.min) / (q.max - q.min) * 100) + '%'); render(); });
-    num.addEventListener('input', () => { const q = KR.qty[unit()], v = parseInt(num.value, 10); if (v >= q.min && v <= q.hardMax) { s.qty = v; const rv = Math.min(v, q.max); range.value = rv; range.style.setProperty('--p', ((rv - q.min) / (q.max - q.min) * 100) + '%'); render(); } });
+    range.addEventListener('input', () => { s.qty = +range.value; num.value = s.qty; const q = KR.qty[unit()]; range.style.setProperty('--p', ((s.qty - q.min) / (q.max - q.min) * 100) + '%'); bubble(); render(); });
+    num.addEventListener('input', () => { const q = KR.qty[unit()], v = parseInt(num.value, 10); if (v >= q.min && v <= q.hardMax) { s.qty = v; const rv = Math.min(v, q.max); range.value = rv; range.style.setProperty('--p', ((rv - q.min) / (q.max - q.min) * 100) + '%'); bubble(); render(); } });
     el.addEventListener('click', e => {
+      const pk = e.target.closest('[data-pick]'); if (pk) { s.qty = +pk.dataset.pick; syncQty(); render(); return; }
       const b = e.target.closest('[data-step]'); if (!b) return;
       const k = b.dataset.step, [mn, mx, st] = STEP_LIMITS[k];
       s[k] = Math.min(mx, Math.max(mn, (s[k] || 0) + st * +b.dataset.d));

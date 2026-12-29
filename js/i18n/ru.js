@@ -84,6 +84,7 @@
   'calc.time': 'Время', 'calc.time.std': 'Днём', 'calc.time.off': 'Рано утром / вечером (+15%)',
   'calc.extras': 'Дополнительно', 'calc.windows': 'Окна', 'calc.balconies': 'Балконы', 'calc.carpet': 'Ковры, м²',
   'calc.ex.fridge': 'Холодильник внутри', 'calc.ex.oven': 'Духовка внутри', 'calc.ex.cabinets': 'Кухонные шкафы внутри',
+  'calc.range': 'Обычно {a}–{b} ₾', 'calc.hours': '{a}–{b} ч', 'calc.team': 'Клинеров: {n}',
   'calc.total': 'Примерная цена', 'calc.note': 'Окончательную цену подтверждаем, увидев помещение (достаточно нескольких фото в WhatsApp). Оплата после работы.',
   'calc.book': 'Заказать по этой цене', 'calc.more': 'Все цены',
 
