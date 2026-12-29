@@ -40,19 +40,19 @@ window.KR = {
   placeKinds: ['flat', 'house', 'office'],
   heavy: 0.25,      // heavy dirt surcharge (TODO)
   offHours: 0.15,   // early morning (07–08) and evening (18–22) surcharge (TODO)
-  nightHours: 0.30, // night start 23:00–02:00 surcharge (TODO)
+  nightHours: 0.30, // night start 23:00–06:00 surcharge (TODO)
   /* regular-cleaning discount, as a share of the price. Only for services marked regular: true (TODO: confirm with Saba) */
   repeat: { once: 0, weekly: 0.10, biweekly: 0.07, monthly: 0.05 },
-  /* start times offered in the booking form, grouped. Night 00:00–02:00 = the night after the chosen day */
+  /* start times offered in the booking form, grouped. Night 00:00–06:00 = the night after the chosen day */
   slots: {
     early:   ['07:00', '08:00'],
     morning: ['09:00', '10:00', '11:00'],
     day:     ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
     evening: ['18:00', '19:00', '20:00', '21:00', '22:00'],
-    night:   ['23:00', '00:00', '01:00', '02:00']
+    night:   ['23:00', '00:00', '01:00', '02:00', '03:00', '04:00', '05:00', '06:00']
   },
   leadHours: 2,     // earliest booking = now + 2 hours
-  nightLeadHours: 10, // night slots (23:00-02:00) need at least 10 hours notice, so the team can be arranged (TODO confirm)
+  nightLeadHours: 10, // night slots (23:00-06:00) need at least 10 hours notice, so the team can be arranged (TODO confirm)
   roundTo: 10,
 
   qty: {

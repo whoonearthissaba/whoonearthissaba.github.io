@@ -100,8 +100,8 @@
     const GROUPS = Object.keys(KR.slots);
     const groupOf = sl => GROUPS.find(g => KR.slots[g].indexOf(sl) >= 0);
     const extraOf = sl => { const g = groupOf(sl); return g === 'night' ? 'night' : (g === 'early' || g === 'evening') ? 'off' : ''; };
-    /* start time as a real date: 00:00–02:00 belong to the night after the chosen day */
-    const startOf = (day, sl) => { const [y, m, d] = day.split('-').map(Number), [hh, mm] = sl.split(':').map(Number); const dt = new Date(y, m - 1, d, hh, mm); if (hh < 5) dt.setDate(dt.getDate() + 1); return dt; };
+    /* start time as a real date: 00:00–06:00 belong to the night after the chosen day */
+    const startOf = (day, sl) => { const [y, m, d] = day.split('-').map(Number), [hh, mm] = sl.split(':').map(Number); const dt = new Date(y, m - 1, d, hh, mm); if (hh < 7) dt.setDate(dt.getDate() + 1); return dt; };
     const slotOK = (day, sl) => startOf(day, sl).getTime() >= Date.now() + (groupOf(sl) === 'night' ? (KR.nightLeadHours || KR.leadHours) : KR.leadHours) * 36e5;
     const dayOK = day => day && KR.slots && GROUPS.some(g => KR.slots[g].some(sl => slotOK(day, sl)));
     if (s.day && (!dayOK(s.day) || (s.slot && !slotOK(s.day, s.slot)))) { s.day = ''; s.slot = ''; }

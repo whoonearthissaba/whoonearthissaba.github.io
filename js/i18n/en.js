@@ -30,8 +30,8 @@
   'book.ics': 'Add to calendar', 'book.icsTitle': 'Cleaning · Kriala Group', 'book.draft': 'We restored your unfinished request.',
   'err.day': 'Please pick a day.', 'err.slot': 'Please pick a start time.', 'bd.night': 'Night hours +{p}%', 'bd.repeat': 'Regular cleaning −{p}%',
   'book.sumEmpty': 'Pick a service and the price and details will appear here.',
-  'calc.time.night': 'Night, 23:00–02:00 (+30%)',
-  'x.heavy': 'Heavy dirt', 'x.off': 'Early morning (07–08) or evening (18–22)', 'x.night': 'Night (23:00–02:00)', 'x.rep': 'Regular cleaning: {r}',
+  'calc.time.night': 'Night, 23:00–06:00 (+30%)',
+  'x.heavy': 'Heavy dirt', 'x.off': 'Early morning (07–08) or evening (18–22)', 'x.night': 'Night (23:00–06:00)', 'x.rep': 'Regular cleaning: {r}',
   'about.teamSub': 'One team that arrives with its own equipment, supplies and checklist.',
   'about.teamList': ['Our own professional equipment and supplies, so you need nothing', 'Every room is checked against a checklist before we leave', 'We confirm the arrival time with you in advance', 'Careful with furniture, appliances and your things'],
   'book.toReview': 'Save and back to review', 'book.updated': 'Change saved. Check and confirm.',
@@ -76,7 +76,7 @@
   'hero.title': 'Come home to a place that <em>sparkles.</em>',
   'hero.sub': 'Detailed cleaning in Tbilisi and nearby. Our own equipment and products, a guarantee on every job, and you pay only after you have checked the result.',
   'hero.cta1': 'Book a cleaning', 'hero.cta2': 'Get a price', 'hero.wipe': 'Wipe the glass',
-  'trust.pay': 'Pay after the work', 'trust.guarantee': 'Guarantee on every job', 'trust.equipment': 'Own professional equipment', 'trust.days': 'Every day, 07:00–02:00',
+  'trust.pay': 'Pay after the work', 'trust.guarantee': 'Guarantee on every job', 'trust.equipment': 'Own professional equipment', 'trust.days': 'Every day, 24/7',
 
 
   'calc.eyebrow': 'Quick price', 'calc.title': 'Your price, <em>in 20 seconds.</em>',
@@ -155,7 +155,7 @@
   'faq.3.q': 'How is the price calculated?', 'faq.3.a': 'Mostly by square metres, plus the condition of the space and any extras. The calculator shows a starting price, and we confirm the final price before we start.',
   'faq.4.q': 'How long does it take?', 'faq.4.a': 'It depends on the area and condition. We tell you the expected time when we confirm your booking.',
   'faq.5.q': 'What does the guarantee cover?', 'faq.5.a': 'If something within the agreed work was missed, tell us within {h} hours and we come back to fix it free of charge.',
-  'faq.6.q': 'Can you come at the weekend or in the evening?', 'faq.6.a': 'Yes, we work every day from 07:00 to 02:00. Early-morning and evening slots have a small surcharge, and night slots need to be booked in advance.',
+  'faq.6.q': 'Can you come at the weekend or in the evening?', 'faq.6.a': 'Yes, we work 24/7, weekends included, whenever you need us. Early-morning and evening slots have a small surcharge, and night slots (23:00–06:00) need to be booked in advance.',
   'faq.7.q': 'Do you work outside Tbilisi?', 'faq.7.a': 'Yes: Mtskheta, Kojori, Jokhori and Tabakhmela. Other places on request.',
   'faq.8.q': 'Can I cancel or move my booking?', 'faq.8.a': 'Yes, free of charge if you tell us at least {h} hours in advance.',
   'faq.9.q': 'Do I need to be at home during the cleaning?', 'faq.9.a': 'Not necessarily. We agree on the details by phone before the visit.',
@@ -163,7 +163,7 @@
   'cta.title': 'Ready for a home that <em>sparkles?</em>', 'cta.sub': 'Tell us about your space and we’ll reply quickly with a price.',
 
   'footer.tagline': 'Detailed cleaning for homes, offices and fresh renovations.', 'footer.services': 'Services', 'footer.company': 'Company', 'footer.contact': 'Contact',
-  'footer.hours': 'Every day, 07:00–02:00', 'footer.legal': 'Terms & privacy', 'footer.rights': '© 2026 Kriala Group. All rights reserved.', 'footer.top': 'Back to top',
+  'footer.hours': 'Every day, 24/7', 'footer.legal': 'Terms & privacy', 'footer.rights': '© 2026 Kriala Group. All rights reserved.', 'footer.top': 'Back to top',
 
   'cookie.text': 'We use only necessary storage to remember your language. With your OK, we may also use cookies to measure our ads.',
   'cookie.ok': 'Accept', 'cookie.no': 'Only necessary', 'cookie.more': 'Learn more',
@@ -323,7 +323,7 @@
   'pricing.calcLink': 'Full price calculator',
   'meta.services.desc': 'Cleaning services in Tbilisi: post-renovation cleaning, apartment, house and office cleaning, windows, balconies, carpets and lawn mowing.',
   'meta.pricing.desc': 'Cleaning prices in Tbilisi: starting prices for every service and a calculator, see your price in GEL in 20 seconds. You pay after the work is done.',
-  'meta.booking.desc': 'Book a cleaning in Tbilisi in five short steps and see the price as you go. Every day, 07:00–02:00. Pay after the work.',
+  'meta.booking.desc': 'Book a cleaning in Tbilisi in five short steps and see the price as you go. Open 24/7. Pay after the work.',
   'meta.about.desc': 'Kriala Group: a cleaning company in Tbilisi. Attention to detail, honesty and our own professional equipment.',
   'meta.contact.desc': 'Contact us by phone, WhatsApp or Messenger. We serve Tbilisi, Mtskheta, Kojori, Jokhori and Tabakhmela.',
   'meta.legal.desc': 'Kriala Group terms of service, cancellation, guarantee, privacy and cookies.',
