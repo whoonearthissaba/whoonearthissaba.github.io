@@ -410,7 +410,7 @@
           name: s.name.trim(), phone: '+995' + KR.phoneDigits(phone.value), email: s.email.trim().toLowerCase().slice(0, 120), contact: s.contact, district: s.district, address: s.address.trim(), floor: s.floor.trim(), lift: s.lift,
           notes: s.notes.trim().slice(0, 1500), estimate: e.total, hp: (form.elements.website || {}).value || ''
         });
-        KR.track('Lead'); sent = true;
+        KR.track('Lead', { form: 'booking', service: s.service, value: e.total, currency: 'GEL' }); sent = true;
         try { sessionStorage.removeItem(DRAFT); } catch (er) { /* ignore */ }
         form.hidden = true; $('.progress').hidden = true; $('[data-count]').hidden = true;
         const done = $('[data-done]'); done.hidden = false; host.classList.add('is-done');

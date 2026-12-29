@@ -165,7 +165,7 @@
   'footer.tagline': 'Detailed cleaning for homes, offices and fresh renovations.', 'footer.services': 'Services', 'footer.company': 'Company', 'footer.contact': 'Contact',
   'footer.hours': 'Every day, 24/7', 'footer.legal': 'Terms & privacy', 'footer.rights': '© 2026 Kriala Group. All rights reserved.', 'footer.top': 'Back to top',
 
-  'cookie.text': 'We use only necessary storage to remember your language. With your OK, we may also use cookies to measure our ads.',
+  'cookie.text': 'We use only necessary storage to remember your language. With your OK, we also use cookies for visit statistics (Google Analytics) and to measure our ads.',
   'cookie.ok': 'Accept', 'cookie.no': 'Only necessary', 'cookie.more': 'Learn more',
   'toast.soon': 'Contact details will be added before launch.',
 
@@ -222,7 +222,7 @@
   'legal.privacy.t': 'Privacy policy',
   'legal.privacy': ['We collect only what we need for your request: name, phone, address and the details you enter.', 'We use this data only to contact you and to plan and carry out the cleaning.', 'Requests are stored in the company’s private Google Sheet and email inbox. Only Kriala Group staff who handle bookings can see them.', 'We keep the data for 2 years after your last cleaning and then delete it, unless the law requires otherwise.', 'We do not sell your data or share it for marketing.', 'You can ask us at any time to see, correct or delete your data: message or call us using the details on the Contacts page.'],
   'legal.cookies.t': 'Cookies',
-  'legal.cookies': ['Necessary storage remembers your language and your cookie choice.', 'Advertising cookies (Facebook Pixel) are used only if you accept them.'],
+  'legal.cookies': ['Necessary storage remembers your language and your cookie choice.', 'Statistics and advertising cookies (Google Analytics, Google Tag Manager, Facebook Pixel) are used only if you accept them.'],
 
   '404.title': 'This page is spotless. And empty.', '404.sub': 'The page you are looking for does not exist or has moved.', '404.home': 'Back to home',
 

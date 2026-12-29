@@ -334,7 +334,19 @@
     $$('[data-phone-text]', scope).forEach(el => { el.textContent = c.phoneDisplay; });
     $$('[data-mail]', scope).forEach(a => { const row = a.closest('li') || a; row.hidden = !c.email; if (c.email) { a.href = 'mailto:' + c.email; const st = a.querySelector('strong'); (st || a).textContent = c.email; } });
   }
-  function track(ev) { if (window.fbq) window.fbq('track', ev); }
+  /* Facebook Pixel + Google Tag Manager events (both only run after cookie consent; dataLayer just queues otherwise) */
+  function track(ev, p) {
+    if (window.fbq) window.fbq('track', ev);
+    const name = ev === 'Lead' || ev === 'Contact' ? 'generate_lead' : ev;
+    if (window.dataLayer) window.dataLayer.push(Object.assign({ event: name, language: lang }, p || {}));
+  }
+  /* which way people reach us: call, WhatsApp, Messenger, Instagram, email */
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    const h = a.getAttribute('href') || '';
+    const m = /^tel:/.test(h) ? 'call' : /wa\.me|whatsapp/.test(h) ? 'whatsapp' : /m\.me|messenger/.test(h) ? 'messenger' : /ig\.me|instagram\.com/.test(h) ? 'instagram' : /^mailto:/.test(h) ? 'email' : /facebook\.com/.test(h) ? 'facebook' : '';
+    if (m && window.dataLayer) window.dataLayer.push({ event: 'contact_click', method: m, language: lang });
+  }, true);
   const phoneDigits = v => { let d = String(v).replace(/\D/g, ''); if (d.length > 9 && d.startsWith('995')) d = d.slice(3); return d; };
   const validPhone = v => { const d = phoneDigits(v); return /^5\d{8}$/.test(d) && (KR.mobilePrefixes || []).indexOf(d.slice(0, 3)) >= 0 && !/^5(\d)\1{7}$/.test(d) && ['512345678', '598765432', '500000000', '599999999', '511111111'].indexOf(d) < 0 && !/^5\d(\d)\1{6}$/.test(d); };
   function maskPhone(inp) {
@@ -1531,7 +1543,7 @@
       btn.disabled = true; btn.classList.add('is-busy'); lbl.dataset.i18n = 'form.sending'; lbl.textContent = t('form.sending'); errBox.hidden = true;
       try {
         await submit({ type: 'callback', name: name.value.trim().slice(0, 80), phone: '+995' + phoneDigits(phone.value), message: form.elements.message.value.trim().slice(0, 1500), hp: form.elements.website ? form.elements.website.value : '' });
-        track('Contact');
+        track('Contact', { form: 'callback' });
         form.hidden = true;
         const ok = $('[data-success]', form.parentNode); ok.hidden = false; ok.focus();
       } catch (err) { errBox.hidden = false; }
@@ -1550,6 +1562,7 @@
     const c = ls.get('kr-consent');
     if (c === 'all') loadPixel();
     if (c || TEST) return;
+    const yes = () => { loadPixel(); if (window.krGTM) window.krGTM(); };
     const el = document.createElement('div');
     el.className = 'cookie'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Cookies');
     el.innerHTML = `<p data-i18n="cookie.text"></p><div class="cookie__btns"><button class="btn btn--sm btn--light" type="button" data-c="all" data-i18n="cookie.ok"></button><button class="btn btn--sm btn--line-light" type="button" data-c="necessary" data-i18n="cookie.no"></button><a href="legal.html#cookies" data-i18n="cookie.more"></a></div>`;
@@ -1557,7 +1570,7 @@
     setTimeout(() => el.classList.add('is-on'), 2600);
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-c]'); if (!b) return;
-      ls.set('kr-consent', b.dataset.c); if (b.dataset.c === 'all') loadPixel();
+      ls.set('kr-consent', b.dataset.c); if (b.dataset.c === 'all') yes();
       el.classList.remove('is-on'); setTimeout(() => el.remove(), 800);
     });
   }
