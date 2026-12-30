@@ -310,7 +310,7 @@
     }
     function swap(n, focus) {
       const dir = n >= step ? 1 : -1;
-      step = n; maxStep = Math.max(maxStep, n);
+      step = n; maxStep = Math.max(maxStep, n); if (!sent && !TEST) { try { sessionStorage.setItem(DRAFT + '-step', String(n)); } catch (e) { /* private mode */ } }
       $$('.bstep').forEach(el => { const cur = +el.dataset.s === n; el.classList.toggle('is-cur', cur); if (cur) el.dataset.dir = dir > 0 ? 'f' : 'b'; });
       $$('.progress li').forEach((li, i) => {
         li.classList.toggle('is-done', i + 1 < n); li.classList.toggle('is-cur', i + 1 === n);
@@ -411,7 +411,7 @@
           notes: s.notes.trim().slice(0, 1500), estimate: e.total, hp: (form.elements.website || {}).value || ''
         });
         KR.track('Lead', { form: 'booking', service: s.service, value: e.total, currency: 'GEL' }); sent = true;
-        try { sessionStorage.removeItem(DRAFT); } catch (er) { /* ignore */ }
+        try { sessionStorage.removeItem(DRAFT); sessionStorage.removeItem(DRAFT + '-step'); } catch (er) { /* ignore */ }
         form.hidden = true; $('.progress').hidden = true; $('[data-count]').hidden = true;
         const done = $('[data-done]'); done.hidden = false; host.classList.add('is-done');
         $('[data-ref]').textContent = ref; const dm = $('[data-done-mail]'); if (dm) { dm.hidden = !s.email.trim(); dm.textContent = t('book.doneMail', { e: s.email.trim() }); }
@@ -472,6 +472,8 @@
     });
     phone.addEventListener('blur', () => { if (phone.value && !KR.validPhone(phone.value)) KR.setErr(phone, 'err.phone'); });
 
+    /* a refresh in the middle brings the customer back to the step they were on (as far as the saved answers allow) */
+    if (draft && draft.service) { const was = +((() => { try { return sessionStorage.getItem(DRAFT + '-step'); } catch (e) { return 0; } })() || 0); if (was >= 3) { step = (was >= 4 && s.day && s.slot && slotOK(s.day, s.slot)) ? 4 : 3; maxStep = step; } }
     renderDistricts(); syncQty(); show(step, false);
     if (draft && draft.service) setTimeout(() => KR.toast(t('book.draft')), 900);
 

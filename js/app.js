@@ -1679,7 +1679,7 @@
     let rzRaf = 0;
     addEventListener('resize', () => { if (!rzRaf) rzRaf = requestAnimationFrame(() => { rzRaf = 0; if (menuOpen && innerWidth > 960) setMenu(false); }); }, { passive: true });
     document.addEventListener('click', e => {
-      const lb = e.target.closest('[data-lang]'); if (lb) { if (lb.dataset.lang !== lang) langBurst(lb); setLang(lb.dataset.lang); return; }
+      const lb = e.target.closest('[data-lang]'); if (lb) { if (lb.dataset.lang !== lang) langBurst(lb); setLang(lb.dataset.lang); if (menuOpen && lb.closest('#menu')) setTimeout(() => setMenu(false), 450); return; }
       const tb = e.target.closest('.theme-btn'); if (tb) { const nx = themePref() === 'dark' ? 'light' : 'dark'; themeSet(nx); applyTheme(true, tb); return; }
       const soon = e.target.closest('[data-soon]'); if (soon) { e.preventDefault(); toast(t('toast.soon')); return; }
       const top = e.target.closest('[data-top]'); if (top) { e.preventDefault(); scrollToEl('#top'); return; }
