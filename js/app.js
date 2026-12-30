@@ -45,8 +45,12 @@
       v = (DICT.en && DICT.en[key]) != null ? DICT.en[key] : (DICT.ka && DICT.ka[key]);
     }
     if (v == null) return TEST ? key : ''; // a visitor never sees a raw key like book.email
+    if (typeof v === 'string' && v.indexOf('{year}') > -1) v = v.split('{year}').join(String(tbYear()));
     return typeof v === 'string' ? fill(v, vars) : v;
   }
+  /* year in Tbilisi time (UTC+4, no daylight saving) */
+  function tbYear() { return new Date(Date.now() + 4 * 3600000).getUTCFullYear(); }
+  (function yearTick() { const y = tbYear(), next = Date.UTC(y + 1, 0, 1) - 4 * 3600000, ms = next - Date.now() + 500; if (ms < 2e9) setTimeout(() => { document.querySelectorAll('[data-i18n="footer.rights"]').forEach(el => { el.textContent = t('footer.rights'); }); yearTick(); }, ms); })();
   function varsOf(el) {
     const spec = el.dataset.vars;
     if (!spec) return null;

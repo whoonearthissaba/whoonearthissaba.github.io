@@ -164,7 +164,7 @@
   'cta.title': 'Ready for a home that <em>sparkles?</em>', 'cta.sub': 'Tell us about your space and we’ll reply quickly with a price.',
 
   'footer.tagline': 'Detailed cleaning for homes, offices and fresh renovations.', 'footer.services': 'Services', 'footer.company': 'Company', 'footer.contact': 'Contact',
-  'footer.hours': 'Every day, 24/7', 'footer.legal': 'Terms & privacy', 'footer.rights': '© 2026 Kriala Group. All rights reserved.', 'footer.top': 'Back to top',
+  'footer.hours': 'Every day, 24/7', 'footer.legal': 'Terms & privacy', 'footer.rights': '© {year} Kriala Group. All rights reserved.', 'footer.top': 'Back to top',
 
   'cookie.text': 'We use only necessary storage to remember your language. With your OK, we also use cookies for visit statistics (Google Analytics) and to measure our ads.',
   'cookie.ok': 'Accept', 'cookie.no': 'Only necessary', 'cookie.more': 'Learn more',
