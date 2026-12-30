@@ -1831,3 +1831,19 @@ html:not([data-theme="dark"]) .hdr.is-scrolled { background: rgba(255,255,255,.9
   .ctile__p { margin-top: auto; }
   .ctile__ok { top: 10px; margin-top: 0; }
 }
+/* v-spacing: site-wide rhythm pass */
+:root { --sec: clamp(64px, 7vw, 104px); }
+.sec-head { margin-bottom: clamp(28px, 3.6vw, 48px); }
+.phead .lead { margin-top: 18px; }
+.book__main .progress { margin-bottom: 22px; }
+.bstep > h2 { margin-bottom: 18px; }
+.ba { margin-inline: auto; }
+.explorer__card { justify-content: center; }
+.explorer__nav { margin-top: 14px; }
+.ftr__giant { margin: 10px 0 14px !important; }
+.split-2 > div > .h2:first-child, .split-2 > div > .h3:first-child { margin-top: 0; }
+.pr-side-h { margin-bottom: 28px !important; }
+@media (max-width: 640px) { .ftr__giant { margin: 4px 0 10px !important; } }.q-card__sub { margin-top: 8px; }
+@media (max-width: 960px) { .q-card__sub { margin-top: 8px; } }
+.also__icon + div > h3 + p, .faq__still > h3 + p { margin-top: 8px; }
+.phead--book .lead { margin-top: 8px !important; }
