@@ -1833,6 +1833,7 @@
     $$('form[data-callback]').forEach(callbackForm);
     document.dispatchEvent(new CustomEvent('kr:build'));
     applyI18n(); contactLinks(); setMeta(); applyTheme(false); onLang(() => applyTheme(false));
+    root.classList.add('kr-built');
     langPill(); if (window.ResizeObserver) { const ro = new ResizeObserver(() => langPill()); $$('.langs').forEach(g => ro.observe(g)); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(langPill);
     motion(); cookie();

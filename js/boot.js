@@ -22,6 +22,7 @@
   var l = p ? p[1] : m ? m[1] : g('localStorage', 'kr-lang');
   if (l === 'ka' || l === 'en' || l === 'ru') r.lang = l;
   c.add('js');
+  setTimeout(function () { c.add('kr-built'); }, 4000); // safety net: never leave sections hidden if a script fails
   /* fonts: on a first visit they load right after the first paint (the text shows at once in the fallback font, then swaps,
      like Google Fonts did). Later pages in the same visit have them cached, so they are added straight away. */
   var bs = d.currentScript && d.currentScript.src;

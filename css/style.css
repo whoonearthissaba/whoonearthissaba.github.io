@@ -1870,3 +1870,5 @@ html.js:not(.is-curtain) :is(.hero, .phead, .phead + section) [data-rv] { animat
 main > section:not(:first-child), .ftr { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 /* phones: plain body paragraphs at least 16px (readability) */
 @media (max-width: 760px) { main section:not(.hero) p:not([class]) { font-size: 16px; } }
+/* scripts are deferred: sections that scripts fill in stay invisible until they are built, so nothing visible jumps when they grow (CLS) */
+html.js:not(.kr-built) main > section:not(:first-child), html.js:not(.kr-built) .ftr { visibility: hidden; }

@@ -167,7 +167,7 @@
   'footer.hours': 'Every day, 24/7', 'footer.legal': 'Terms & privacy', 'footer.rights': '© {year} Kriala Group. All rights reserved.', 'footer.top': 'Back to top',
 
   'cookie.text': 'We use only necessary storage to remember your language. With your OK, we also use cookies for visit statistics (Google Analytics) and to measure our ads.',
-  'cookie.ok': 'Accept', 'cookie.no': 'Only necessary', 'cookie.more': 'Learn more',
+  'cookie.ok': 'Accept', 'cookie.no': 'Only necessary', 'cookie.more': 'About cookies',
   'toast.soon': 'Contact details will be added before launch.',
 
   'servicesPage.eyebrow': 'Services', 'servicesPage.title': 'Everything we clean, in detail.', 'servicesPage.sub': 'Every service comes with our own equipment and products, and a guarantee.',
