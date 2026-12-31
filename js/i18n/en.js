@@ -263,6 +263,7 @@
   'seal.text': 'Guarantee · Pay after the work · Kriala · ',
   'logo.word': 'Kriala',
   'logo.group': 'Group',
+  'logo.full': 'Kriala Group',
   'nav.contactUs': 'Contact us',
   'ct.title': 'How would you like to reach us?',
   'ct.wa': 'Message us on WhatsApp',

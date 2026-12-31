@@ -22,6 +22,15 @@
   var l = p ? p[1] : m ? m[1] : g('localStorage', 'kr-lang');
   if (l === 'ka' || l === 'en' || l === 'ru') r.lang = l;
   c.add('js');
+  /* fonts: on a first visit they load right after the first paint (the text shows at once in the fallback font, then swaps,
+     like Google Fonts did). Later pages in the same visit have them cached, so they are added straight away. */
+  var bs = d.currentScript && d.currentScript.src;
+  w.krFonts = function () {
+    if (w.krFonts.on || !bs) return; w.krFonts.on = 1;
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = bs.replace(/js\/boot\.js(\?[^#]*)?$/, 'css/fonts.css$1'); d.head.appendChild(l);
+  };
+  if (g('sessionStorage', 'kr-seen') || g('sessionStorage', 'kr-curtain')) w.krFonts();
+  else setTimeout(w.krFonts, 4000); // first visit: app.js asks for the brand fonts once the first screen is painted; this is only the safety net
   /* theme before first paint: every new visit opens in the light look; dark only lasts for the tab where the visitor switched it on */
   try { w.localStorage.removeItem('kr-theme2'); } catch (e) { /* private mode */ }
   var th = g('sessionStorage', 'kr-theme2');

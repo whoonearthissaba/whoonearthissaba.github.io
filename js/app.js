@@ -114,14 +114,20 @@
     if (!instant && !REDUCE && ready.done) {
       /* a painted cloud rolls across with a little bird carrying the new language's name;
          the texts swap while the cloud covers the page, then the new words rise in as it rolls away */
-      if (setLang.busy) return; setLang.busy = true;
+      // taps during the cloud are remembered: the last one wins once the cloud has passed
+      if (setLang.busy) { setLang.pending = l; $$('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); langPill(); return; }
+      setLang.busy = true; setLang.pending = null;
       $$('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); langPill();
       langCloud(l);
       setTimeout(() => {
         setLang(l, true);
         root.classList.add('is-lang-in'); setTimeout(() => root.classList.remove('is-lang-in'), 650);
       }, 470);
-      setTimeout(() => { setLang.busy = false; }, 1050);
+      setTimeout(() => {
+        setLang.busy = false; const p = setLang.pending; setLang.pending = null;
+        if (p && p !== lang) setLang(p);
+        else $$('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang))), langPill();
+      }, 1050);
       return;
     }
     lang = l; root.lang = l; ls.set('kr-lang', l);
@@ -216,7 +222,7 @@
   ICON.moon = I('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>');
   let markN = 0;
   const MARK = () => { const id = 'kgm' + (++markN); return `<span class="logo__mark" aria-hidden="true"><svg viewBox="-4 -30 154 114" focusable="false"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-40" width="180" height="140"><rect x="-10" y="-40" width="180" height="140" fill="#fff"/><path d="M86 40L146 -32V32H86Z" fill="#000"/></mask></defs><path class="lm-k" d="M0 0h20v80H0z M20 34.3L44 0h24L40 40l28 40H44L20 45.7z"/><g class="lm-g"><path fill-rule="evenodd" mask="url(#${id})" d="M76 0H84A40 40 0 0 1 84 80H76L48 40Z M86.4 19.5A20.5 20.5 0 0 1 86.4 60.5L72 40Z"/><path d="M88 32H124V40A40 40 0 0 1 122.97 49H88Z"/></g><path class="lm-spark" transform="translate(101 -28) scale(1.15)" d="${SPARK}"/><g class="lm-bub"><circle cx="136" cy="2" r="7.5"/><circle cx="143" cy="19" r="4.8"/><circle cx="131.5" cy="22" r="3.4"/></g></svg></span>`; };
-  const LOGO = () => `${MARK()}<span class="logo__text"><span class="logo__word" data-i18n="logo.word"></span><span class="logo__group" data-i18n="logo.group"></span></span>`;
+  const LOGO = () => `${MARK()}<span class="logo__text"><span class="logo__word" data-i18n="logo.word"></span> <span class="logo__group" data-i18n="logo.group"></span></span>`;
 
   const sparkAt = (x, y, s, fill, cls = 'twinkle') => `<g transform="translate(${x} ${y}) scale(${s})"><path class="${cls}" fill="${fill}" d="${SPARK}"/></g>`;
   /* brand recolour for the before/after illustration */
@@ -501,7 +507,7 @@
     const cur = k => k === PAGE ? ' aria-current="page"' : '';
     body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main" data-i18n="nav.skip"></a>
       <header class="hdr" id="hdr"><div class="hdr__in wrap">
-        <a class="logo" href="index.html" aria-label="Kriala Group">${LOGO()}</a>
+        <a class="logo" href="index.html">${LOGO()}</a>
         <nav class="hdr__nav" data-i18n-attr="aria-label:nav.main">${NAV.slice(1).map(n => `<a href="${n[0]}"${cur(n[2])} data-i18n="${n[1]}"></a>`).join('')}</nav>
         <div class="hdr__right">${themeBtn()}${langSwitch()}
           <div class="ct"><button class="ct__btn" type="button" aria-expanded="false" aria-controls="ct-pop">${ICON.chat}<span data-i18n="nav.contactUs"></span><span class="chev">${ICON.chev}</span></button>
@@ -521,11 +527,11 @@
     const svcLinks = Object.keys(KR.services).map(k => `<li><a href="services.html#${k}" data-i18n="svc.${k}.name"></a></li>`).join('');
     main.insertAdjacentHTML('afterend', `<footer class="ftr"><div class="wrap">
       <div class="ftr__grid">
-        <div><a class="logo" href="index.html" aria-label="Kriala Group">${LOGO()}</a><p class="ftr__tag" data-i18n="footer.tagline"></p>
+        <div><a class="logo" href="index.html">${LOGO()}</a><p class="ftr__tag" data-i18n="footer.tagline"></p>
           <div class="ftr__social"><a data-fb aria-label="Facebook">${ICON.fb}</a><a data-ig aria-label="Instagram">${ICON.ig}</a><a data-wa aria-label="WhatsApp">${ICON.wa}</a><a data-msg aria-label="Messenger">${ICON.msg}</a></div></div>
-        <div><h4 data-i18n="footer.services"></h4><ul>${svcLinks}</ul></div>
-        <div><h4 data-i18n="footer.company"></h4><ul>${NAV.slice(1).map(n => `<li><a href="${n[0]}" data-i18n="${n[1]}"></a></li>`).join('')}<li><a href="booking.html" data-i18n="nav.book"></a></li><li><a href="legal.html" data-i18n="footer.legal"></a></li></ul></div>
-        <div><h4 data-i18n="footer.contact"></h4><ul><li><a data-tel data-phone-text></a></li><li><a data-wa>WhatsApp</a></li><li><a data-msg>Messenger</a></li><li><a data-igdm>Instagram</a></li><li><a data-mail></a></li><li data-i18n="footer.hours"></li></ul></div>
+        <div><h2 data-i18n="footer.services"></h2><ul>${svcLinks}</ul></div>
+        <div><h2 data-i18n="footer.company"></h2><ul>${NAV.slice(1).map(n => `<li><a href="${n[0]}" data-i18n="${n[1]}"></a></li>`).join('')}<li><a href="booking.html" data-i18n="nav.book"></a></li><li><a href="legal.html" data-i18n="footer.legal"></a></li></ul></div>
+        <div><h2 data-i18n="footer.contact"></h2><ul><li><a data-tel data-phone-text></a></li><li><a data-wa>WhatsApp</a></li><li><a data-msg>Messenger</a></li><li><a data-igdm>Instagram</a></li><li><a data-mail></a></li><li data-i18n="footer.hours"></li></ul></div>
       </div>
       <div class="ftr__giant" aria-hidden="true" data-i18n="logo.word"></div>
       <div class="ftr__bottom"><span data-i18n="footer.rights"></span><a href="#top" data-top><span data-i18n="footer.top"></span> ↑</a></div>
@@ -1606,7 +1612,7 @@
     if (c || TEST) return;
     const yes = () => { loadPixel(); if (window.krGTM) window.krGTM(); };
     const el = document.createElement('div');
-    el.className = 'cookie'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Cookies');
+    el.className = 'cookie'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', t('legal.cookies.t'));
     el.innerHTML = `<p data-i18n="cookie.text"></p><div class="cookie__btns"><button class="btn btn--sm btn--light" type="button" data-c="all" data-i18n="cookie.ok"></button><button class="btn btn--sm btn--line-light" type="button" data-c="necessary" data-i18n="cookie.no"></button><a href="legal.html#cookies" data-i18n="cookie.more"></a></div>`;
     document.body.appendChild(el); applyI18n(el);
     setTimeout(() => el.classList.add('is-on'), 2600);
@@ -1679,7 +1685,7 @@
     let rzRaf = 0;
     addEventListener('resize', () => { if (!rzRaf) rzRaf = requestAnimationFrame(() => { rzRaf = 0; if (menuOpen && innerWidth > 960) setMenu(false); }); }, { passive: true });
     document.addEventListener('click', e => {
-      const lb = e.target.closest('[data-lang]'); if (lb) { if (lb.dataset.lang !== lang) langBurst(lb); setLang(lb.dataset.lang); if (menuOpen && lb.closest('#menu')) setTimeout(() => setMenu(false), 450); return; }
+      const lb = e.target.closest('[data-lang]'); if (lb) { if (lb.dataset.lang !== lang) langBurst(lb); setLang(lb.dataset.lang); if (menuOpen && lb.closest('#menu')) { clearTimeout(setMenu.lt); setMenu.lt = setTimeout(() => { if (!setLang.busy && !setLang.pending) setMenu(false); else setMenu.lt = setTimeout(() => setMenu(false), 1200); }, 700); } return; }
       const tb = e.target.closest('.theme-btn'); if (tb) { const nx = themePref() === 'dark' ? 'light' : 'dark'; themeSet(nx); applyTheme(true, tb); return; }
       const soon = e.target.closest('[data-soon]'); if (soon) { e.preventDefault(); toast(t('toast.soon')); return; }
       const top = e.target.closest('[data-top]'); if (top) { e.preventDefault(); scrollToEl('#top'); return; }
@@ -1735,6 +1741,13 @@
     if (ready.done) return; ready.done = true;
     root.classList.add('is-ready');
     startReveals();
+    // sections off-screen are skipped by content-visibility; re-land #anchor jumps once real heights are known
+    const h = location.hash && location.hash.length > 1 ? safe(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))) : null;
+    if (h) {
+      let moved = false; const mark = () => { moved = true; };
+      ['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, mark, { once: true, passive: true }));
+      [120, 700].forEach(ms => setTimeout(() => { if (!moved) h.scrollIntoView({ block: 'start' }); }, ms));
+    }
   }
   const fontsReady = () => Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 600))]);
   function intro() {
@@ -1824,6 +1837,14 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(langPill);
     motion(); cookie();
     intro();
+    // brand fonts (≈1 MB on a first visit) are requested only after the first screen has been painted
+    (() => {
+      const go = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { if (window.krFonts) window.krFonts(); }, 0)));
+      // wait for the first real paint (heavy pages paint later than the first animation frames), then two more frames
+      if (window.PerformanceObserver && (PerformanceObserver.supportedEntryTypes || []).indexOf('paint') >= 0) {
+        try { const po = new PerformanceObserver(l => { if (l.getEntriesByName('first-contentful-paint').length) { po.disconnect(); go(); } }); po.observe({ type: 'paint', buffered: true }); } catch (e) { go(); }
+      } else go();
+    })();
     if (TEST) {
       selfTest();
       const sy = (location.search.match(/[?&]y=(\d+)/) || [])[1];
@@ -1835,5 +1856,7 @@
         })(); }
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  // scripts are deferred: wait for DOMContentLoaded so page scripts after this one (booking.js) can hook 'kr:build' first
+  const go = () => { if (go.done) return; go.done = true; init(); };
+  if (document.readyState === 'complete') go(); else { document.addEventListener('DOMContentLoaded', go); addEventListener('load', go); }
 })();

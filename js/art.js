@@ -136,6 +136,14 @@
     return `<img class="kw-img" src="${imgCache[key]}" width="${(main.match(/viewBox="0 0 (\d+) (\d+)"/) || [, 800])[1]}" height="${(main.match(/viewBox="0 0 (\d+) (\d+)"/) || [, , 500])[2]}" alt="" decoding="async" draggable="false">` + fx;
   };
 
+  /* the same drawings, pre-painted once into WebP by tools/render-scenes.mjs: phones just show a picture.
+     The live moving bits (dust, sparkles) still come from the drawing code on top. */
+  const sceneFile = (k, dirty) => {
+    const live = splitFx((SC[k] || SC.living)(dirty));
+    const cut = live.indexOf('<svg viewBox', 5), main = cut > 0 ? live.slice(0, cut) : live, fx = cut > 0 ? live.slice(cut) : '';
+    const wh = (main.match(/viewBox="0 0 (\d+) (\d+)"/) || [, 800, 500]), base = '/assets/scenes/' + k + '-' + (dirty ? 'b' : 'a');
+    return `<img class="kw-img" src="${base}-800.webp" srcset="${base}-800.webp 800w, ${base}-1600.webp 1600w" sizes="(max-width: 760px) 94vw, 860px" width="${wh[1]}" height="${wh[2]}" alt="" loading="lazy" decoding="async" draggable="false">` + fx;
+  };
   /* ---------- before / after scenes (800x500) ---------- */
   const SC = {};
   SC.living = d => {
@@ -548,7 +556,7 @@
   const hint = () => `<svg viewBox="0 0 140 120" class="kw-hint" aria-hidden="true" focusable="false"><g filter="url(#kw-line-s)" fill="none" stroke="#3B3029" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8C56 4 96 34 106 102"/><path d="M93 91l13 13 5-17"/></g></svg>`;
 
   const API = { defs, paint, svg, sparkle, paper, P, R, C, E, L, G, soft, pot, plantLeaves, catSit,
-    scene: (k, dirty) => sceneImg(k, !!dirty), SCENES: Object.keys(SC),
+    scene: (k, dirty, live) => (!live && window.KR_SCENES && window.KR_SCENES.indexOf(k) >= 0) ? sceneFile(k, !!dirty) : sceneImg(k, !!dirty), SCENES: Object.keys(SC),
     get(name) {
       const m = name.split('-');
       if (m[0] === 'svc' && SV[m[1]]) return SV[m[1]]();
